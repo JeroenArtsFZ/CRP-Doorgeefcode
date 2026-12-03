@@ -34,7 +34,11 @@ window.TEKSTEN = {
 
     // ---------- Uitklapper Handmatige invoer ----------
     handmatigTitel:   "Handmatige invoer",
-    handmatigVeld:    "Verwijscode",
+    handmatigVeld:    "9 cijfers",                    // grijze voorbeeldtekst in het veld, achter de vaste letters ZD
+    handmatigVeldLabel: "Verwijscode: de 9 cijfers na ZD",   // voorgelezen door de schermlezer
+    handmatigHint:    "Typ de 9 cijfers na ZD.",
+    handmatigNogEen:  "Nog 1 cijfer.",
+    handmatigNogMeer: "Nog {n} cijfers.",
     knopToon:         "Toon",
 
     // ---------- Uitklapper Instructie gebruik ----------
@@ -44,6 +48,7 @@ window.TEKSTEN = {
     instructie3:      "Houd het telefoonscherm onder de scanner van het lab apparaat.",
     instructie4:      "Controleer of de code en het juiste monster bij dezelfde patiënt horen.",
     instructie5:      "Tik op **Klaar, wissen**. (Na 10 minuten wist de code zichzelf).",
+    instructie6:      "Geen barcode in beeld? Kies in het camerascherm **ZD-code lezen**, zet de ZD-code op de gele lijn en tik op **Lees code**. Controleer de gelezen code en tik op **Bevestig**.",
 
     // ---------- Uitklapper Scan tips ----------
     tipsTitel:        "Scan tips",
@@ -51,6 +56,7 @@ window.TEKSTEN = {
     tip2:             "Houd de barcode helemaal binnen het gele kader, recht en iets schuin tegen weerspiegeling.",
     tip3:             "Weinig licht bij een papieren formulier? Zet de lamp aan met de lampknop.",
     tip4:             "Zet de helderheid van het telefoonscherm hoog, als het lab apparaat moeite heeft om het af te lezen.",
+    tip5:             "ZD-code lezen: houd de telefoon dichtbij en recht voor het scherm, zodat de code groot en scherp in beeld is.",
     tipIphoneCamera:  "Vraagt je iPhone bij elke scan om de camera? Volg de stappen op de {installatiepagina}.",   // alleen zichtbaar op een iPhone
     linkInstallatiepagina: "installatiepagina",
 
@@ -73,6 +79,37 @@ window.TEKSTEN = {
     lampUit:          "Lamp uitzetten",                // voorgelezen door de schermlezer
     knopAnnuleren:    "Annuleren",
     knopCameraWerktNiet: "Scanner werkt niet? Maak een gewone foto",
+    tabsLabel:        "Manier van scannen",            // voorgelezen door de schermlezer
+    tabBarcode:       "Barcode",
+    tabZdCode:        "ZD-code lezen",
+    scanZdTitel:      "Zet de ZD-code op de gele lijn",
+    scanZdUitleg:     "Houd de telefoon dichtbij en recht voor het scherm",
+    knopLeesCode:     "Lees code",
+    knopLeesCodeLaden: "Tekstherkenning laden…",
+    knopLeesCodeBezig: "Bezig met lezen…",
+    knopTypCode:      "Werkt het niet? Typ de code bij Handmatige invoer",
+    meldingOcrGeenCode: "Geen ZD-code gevonden. Zet de code op de gele lijn, houd de telefoon stil en probeer opnieuw.",
+    meldingOcrOneens: "De code is niet zeker genoeg gelezen. Houd de telefoon stil en dichterbij, en probeer opnieuw.",
+    meldingOcrLaadtNiet: "De tekstherkenning kon niet starten. Gebruik het tabblad Barcode of handmatige invoer.",
+
+    // ---------- Controlestap na ZD-code lezen ----------
+    controleTitel:    "Klopt deze code?",
+    controleUitleg:   "Vergelijk de gelezen code met het scherm of formulier.",
+    controleFoto:     "Jouw foto",
+    controleFotoLabel: "Uitsnede van de foto",        // voorgelezen door de schermlezer
+    controleCode:     "Gelezen code",
+    controleAanpassen: "Klopt een teken niet? Tik in het veld en pas het aan.",
+    knopBevestig:     "Bevestig",
+
+    // ---------- Alleen in de testversie (/test/) ----------
+    testTitel:        "Testversie.",
+    testUitleg:       "Gebruik alleen fictieve testcodes van de",
+    testLinkTestpagina: "testpagina",
+    testStand:        "Testlog: {n} pogingen · {pct}% direct goed · {fout}× fout bevestigd · {niet}× niet gelezen",
+    testKnopExport:   "Log exporteren (CSV)",
+    testKnopWis:      "Log wissen",
+    testWisVraag:     "Het testlog wissen?",
+    testGeenTestcode: "(geen testcode)",
 
     // ---------- Waarschuwing bij delen ----------
     // VASTE AFSPRAAK: alleen wijzigen na akkoord (NEN 7510 / FG)

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Testpagina ZD-code lezen (fictieve codes)</title>
+<!--
+  Testpagina voor het prototype "ZD-code lezen". Open op de computer en scan met de testversie (/test/) van de app.
+  Toont fictieve testcodes in een opmaak die lijkt op het bevestigingsscherm na een verwijzing.
+  Testcodes: ZD0 + 7 willekeurige cijfers + 1 controlecijfer (Luhn over de 9 cijfers). Echte verwijscodes beginnen
+  (voor zover bekend) niet met 0, en een verkeerd gelezen cijfer klopt bijna nooit met het controlecijfer.
+  Alleen voor testen; de teksten staan hier bewust direct in de pagina en niet in teksten.js.
+-->
+<style>
+@font-face{font-family:"Open Sans";font-weight:400;src:url(fonts/open-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Open Sans";font-weight:700;src:url(fonts/open-sans-latin-700-normal.woff2) format("woff2")}
+body{margin:0;background:#f3f4f6;font-family:"Open Sans",Arial,sans-serif;color:#222}
+.bar{background:#fff7cc;border-bottom:2px solid #e4c800;padding:10px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.bar b{margin-right:auto}
+.bar button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #888;background:#fff;cursor:pointer}
+.bar button[aria-pressed="true"]{background:#2b7175;color:#fff;border-color:#2b7175}
+.card{max-width:940px;margin:40px auto;background:#fff;border:1px solid #d0d0d0;border-radius:8px;padding:30px}
+.hero{background:#ecf4fc;padding:34px 30px 34px 250px;position:relative;min-height:120px}
+.hero .pic{position:absolute;left:40px;top:28px;width:170px;height:120px;border-radius:12px;background:#dbe7f3}
+.hero h1{color:#1a6fc9;font-size:24px;margin:0 0 12px}
+.hero p{margin:0;line-height:1.6}
+.code{white-space:nowrap}
+h2{font-size:19px;margin:24px 0 10px;padding-bottom:10px;border-bottom:1px solid #ccc}
+.btns{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;border-top:1px solid #ccc;padding-top:14px}
+.btns span{border:1px solid #bbb;border-radius:6px;padding:8px 16px;color:#555;background:#f7f7f7}
+.small{font-size:12px;color:#666;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>TESTPAGINA – fictieve codes, geen echte verwijzing</b>
+  Lettergrootte:
+  <button type="button" data-size="13">Klein</button>
+  <button type="button" data-size="15" aria-pressed="true">Normaal</button>
+  <button type="button" data-size="20">Groot</button>
+  <button type="button" id="next">Nieuwe code (spatie)</button>
+  <span id="count"></span>
+</div>
+<div class="card">
+  <div class="hero">
+    <div class="pic" aria-hidden="true"></div>
+    <h1>Uw aanvraag is succesvol afgerond (test)</h1>
+    <p id="txt">De aanvraag is verzonden naar <b>Testlaboratorium</b> met ZorgDomein-nummer:<br><span class="code" id="code"></span>.</p>
+  </div>
+  <h2>Informatie voor uw patiënt</h2>
+  <p>U kunt uw patiënt het volgende meedelen:</p>
+  <p>De zorginstelling heeft geen aanwijzingen voor uw patiënt ingevuld.</p>
+  <div class="btns"><span>Nieuwe aanvraag</span><span>Naar regie</span><span>Naar startscherm</span></div>
+  <p class="small">Fictieve testcode: begint met ZD0, laatste cijfer is een controlecijfer.</p>
+</div>
+<script>
+(function(){
+  function luhnDigit(d){            // controlecijfer zodat de Luhn-som van alle cijfers deelbaar is door 10
+    var sum=0, alt=true;
+    for(var i=d.length-1;i>=0;i--){ var n=+d[i]; if(alt){ n*=2; if(n>9) n-=9 } sum+=n; alt=!alt }
+    return String((10-sum%10)%10);
+  }
+  function newCode(){
+    var d="0"; for(var i=0;i<7;i++) d+=Math.floor(Math.random()*10);
+    return "ZD"+d+luhnDigit(d);
+  }
+  var n=0;
+  function next(){ document.getElementById("code").textContent=newCode(); n++; document.getElementById("count").textContent="code "+n }
+  document.getElementById("next").addEventListener("click",next);
+  document.addEventListener("keydown",function(e){ if(e.code==="Space"){ e.preventDefault(); next() } });
+  [].forEach.call(document.querySelectorAll("[data-size]"),function(b){
+    b.addEventListener("click",function(){
+      [].forEach.call(document.querySelectorAll("[data-size]"),function(x){ x.setAttribute("aria-pressed","false") });
+      b.setAttribute("aria-pressed","true");
+      document.getElementById("txt").style.fontSize=b.dataset.size+"px";
+    });
+  });
+  document.getElementById("txt").style.fontSize="15px";
+  next();
+})();
+</script>
+</body>
+</html>
