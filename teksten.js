@@ -176,7 +176,7 @@ window.TEKSTEN = {
     feit1Titel:       "De app slaat geen patiëntgegevens op",
     feit1Tekst:       "Scannen en analyseren gebeuren op de telefoon zelf. Gegevens worden alleen verstuurd als je daar zelf voor kiest.",
     feit2Titel:       "Alleen binnen het kader",
-    feit2Tekst:       "De app analyseert alleen het beeld binnen het gele kader en leest geen tekst.",
+    feit2Tekst:       "De app analyseert alleen het beeld binnen het gele kader. Bij ZD-code lezen gebruikt hij alleen de ZD-code; andere tekst wordt niet bewaard.",
     feit3Titel:       "Code wist zichzelf",
     feit3Tekst:       "Na 10 minuten verdwijnt de code automatisch, er wordt geen geschiedenis bijgehouden.",
     feit4Titel:       "Werkt zonder internet",

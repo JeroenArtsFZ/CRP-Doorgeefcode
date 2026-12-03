@@ -3,11 +3,11 @@
 // De testversie (submap /test/) heeft een eigen cachenaam, zodat app en testversie elkaars opslag niet wissen.
 const IS_TEST = /\/test\/$/.test(new URL(self.registration.scope).pathname);
 const PREFIX = IS_TEST ? "crp-doorgeefcode-test-" : "crp-doorgeefcode-";
-const VERSION = PREFIX + "v9";
+const VERSION = PREFIX + "v10";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "teksten.js", "vertalen.js",
   "lib/JsBarcode.all.min.js", "lib/zxing.min.js",
-  "fonts/montserrat-latin-700-normal.woff2", "fonts/open-sans-latin-400-normal.woff2", "fonts/open-sans-latin-700-normal.woff2",
+  "fonts/montserrat-latin-400-normal.woff2", "fonts/montserrat-latin-500-normal.woff2", "fonts/montserrat-latin-600-normal.woff2", "fonts/montserrat-latin-700-normal.woff2",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"
 ];
 // Tekstherkenning (ZD-code lezen): niet vooraf ophalen, maar bij het eerste gebruik bewaren.

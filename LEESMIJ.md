@@ -16,7 +16,7 @@ Alles gebeurt op de telefoon zelf: barcode scannen binnen het gele kader, lezen 
 | `vertalen.js` | Zet de teksten uit `teksten.js` op de pagina. Niet aanpassen |
 | `lib/` | Scanbibliotheken (JsBarcode, ZXing), QR-generator en tekstherkenning (`lib/tesseract/`), lokaal meegeleverd |
 | `testpagina.html` | Fictieve ZD-codes om ZD-code lezen te testen (alleen voor testen) |
-| `fonts/` | Huisstijllettertypen Montserrat en Open Sans |
+| `fonts/` | Huisstijllettertype Montserrat |
 | `icons/` | App-iconen |
 | `CLAUDE.md` | Context en afspraken voor Claude bij verder werken in Claude Code |
 
@@ -129,4 +129,4 @@ Deel met collega's het adres van `installeren.html`, bijvoorbeeld `https://jeroe
 | 1.3.1 | Rustiger hoofdscherm: knop Code scannen onder het codevak op een vaste plek, vervaagde voorbeeldbarcode als leeg vak, uitleg naar uitklapper Instructie gebruik, uitklappers hernoemd |
 | 1.4.0 | Nieuwe naam ZD code scanner en "het apparaat" in plaats van "het CRP-apparaat". Beter scannen op iPhone. Alle teksten staan in `teksten.js`, voorbereid op meer talen |
 | 1.4.1 | iPhone: instructie "camera één keer toestaan" op de installatiepagina en als laatste stap in het installatievenster, plus een tip onder Scan tips (alleen op iPhone) |
-| 1.5.0 (prototype, testversie) | Camerascherm met tabbladen **Barcode** en **ZD-code lezen**: de ZD-code als tekst lezen (Tesseract.js, op de telefoon), met verplichte controlestap. Handmatige invoer met vaste ZD en alleen 9 cijfers. Testpagina met fictieve codes en testlog (alleen in /test/) |
+| 1.5.0 (prototype, testversie) | Camerascherm met tabbladen **Barcode** en **ZD-code lezen**: de ZD-code als tekst lezen (Tesseract.js, op de telefoon), met verplichte controlestap. Handmatige invoer met vaste ZD en alleen 9 cijfers. Alle schermen en de installatiepagina in de huisstijl voor apps (Gloeicentrum): merkbalk, header met logo, alleen Montserrat; grote duimknoppen als bewuste afwijking. Testpagina met fictieve codes en testlog (alleen in /test/) |

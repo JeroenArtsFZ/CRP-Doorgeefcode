@@ -27,8 +27,8 @@ Offline webapp (PWA) voor het lab van Fonkelzorg. Een medewerker scant met de te
 | `lib/tesseract/` | Tesseract.js 7.0.0 en tesseract.js-core 7.0.0 (alleen de LSTM-kernen, met en zonder SIMD) en een uitgekleed Engels fast-model (`eng.traineddata.gz`, 0,37 MB). Herkomst en uitkleden: `lib/tesseract/HERKOMST.md` |
 | `testpagina.html` | Fictieve testcodes voor ZD-code lezen. Testgereedschap: teksten staan hier bewust in de pagina zelf, niet in `teksten.js` |
 | `.github/workflows/pages.yml` | Publicatie op GitHub Pages: app en testversie |
-| `fonts/` | Montserrat 700, Open Sans 400/700 (woff2, OFL) |
-| `icons/` | App-iconen in huisstijl |
+| `fonts/` | Montserrat 400/500/600/700 (woff2, OFL, van @fontsource/montserrat 5.3.0) |
+| `icons/` | App-iconen in huisstijl (achtergrond `#337d82`, streepjes `#1c2b2c`) |
 
 Er is geen build-stap en er zijn geen dependencies om te installeren.
 
@@ -70,13 +70,22 @@ Er is geen build-stap en er zijn geen dependencies om te installeren.
 
 ## Huisstijl Fonkelzorg
 
-Licht thema. Tokens staan bovenin de CSS van `index.html`:
-`--teal #2b7175`, `--teal-dark #1f5558`, `--yellow #e4c800` (accent, nooit voor tekst op wit), `--bg #f4f7f7`, `--fg #1f2b33`, `--muted #4f5f69`, `--line #d5e0e1`. Koppen in Montserrat 700, tekst in Open Sans. Het logo is alleen de hexagon (zes paden, viewBox `0 0 57.74 50`), zie de header van `index.html`.
+Vanaf 1.5.0 volgen alle schermen (app, camerascherm, vensters, installatiepagina en de testbalk van de testpagina) de huisstijl voor **apps en het Gloeicentrum** (skill `gloeicentrum-huisstijl`, design system van het Gloeicentrum, 13-11-2026). De tokens staan bovenin de CSS van `index.html` en `installeren.html`:
+- Kleuren: `--primary-700 #337d82` (hover `--primary-800 #275f63`, licht `--primary-100 #e3f1f2`, kaartrand `--primary-300 #89c8cc`), `--secondary-700 #e4c800` (alleen accent: kader, merkbalk, lamp; nooit voor tekst op wit), `--success-700 #48aa85`, `--danger-*` voor fouten. Tekst `--ink #1c2b2c` op `--bg #eef1f1`; kleine toelichting in `--ink-3` of donkerder (niet `--muted`/`--faint`). Waarschuwingen (formaatcontrole, delen, testbalk) in de amber `--attentie-*`-tokens.
+- Lettertype: alleen **Montserrat** 400/500/600/700 (`fonts/`), body `letter-spacing:-0.01em`, antialiased. Paginakop 20px/700, sectiekop 16px/700, blokkop 15px/700. Codes in Montserrat met `tabular-nums`.
+- Bovenaan elke pagina de **merkbalk** (4px, gradient `#F2E559 #E4C800 #8DD0E1 #337D82 #48AA85 #A2D0AA`) en een witte header van 64px met het **algemene logo** (beeldmerk + woordmerk). Nooit de naam Fonkelzorg zonder beeldmerk.
+- Kaarten: wit, rand 1px `--primary-300`, radius 11px, `--shadow-card`. Vensters: radius 16px, `--shadow-pop`. Invoervelden: rand 1,5px `--line`, radius 8px, focus rand `--primary-500` + ring `--focus-ring`.
+- Knoppen: radius 7px, gewicht 600, primair `--primary-700` (hover `--primary-800`), secundair rand en tekst `--primary-700` (hover `--primary-100`). Links zonder onderstreping.
+- Spacing in stappen van 4, 8, 12, 16, 24, 32px. Breekpunt installatiepagina 900px.
+
+**Bewuste afwijking (keuze Jeroen, 3-12-2026):** de stijlgids heeft geen regels voor mobiele UI. Daarom houden we grote duimknoppen: 64px hoog voor **Code scannen** en **Lees code**, 52px voor de overige knoppen in app en vensters, 56/48px op de installatiepagina, met grotere tekst (1–1,1rem) in plaats van 40px en 13,5px. Kleuren, radius, gewicht en hover volgen wel de stijlgids.
+
+Het nagebootste verwijsscherm op `testpagina.html` gebruikt bewust een systeemlettertype (het lijkt op het echte scherm); alleen de testbalk volgt de huisstijl.
 
 ## Nieuwe versie uitbrengen
 
 Bij elke wijziging die op de telefoons moet landen:
-1. Verhoog `VERSION` in `sw.js` (nu `v9`; de cachenaam is `crp-doorgeefcode-v9`, in de testversie `crp-doorgeefcode-test-v9`). Zonder deze stap halen telefoons de update niet betrouwbaar op.
+1. Verhoog `VERSION` in `sw.js` (nu `v10`; de cachenaam is `crp-doorgeefcode-v10`, in de testversie `crp-doorgeefcode-test-v10`). Zonder deze stap halen telefoons de update niet betrouwbaar op.
 2. Pas het versienummer aan in `data-var-versie` van `.version` in `index.html` en van de footer in `installeren.html`.
 3. Voeg een regel toe aan de versietabel in `LEESMIJ.md`.
 4. Nieuwe bestanden die offline nodig zijn, zet je in `FILES` in `sw.js`. Uitzondering: `lib/tesseract/` wordt niet vooraf opgehaald maar bij het eerste gebruik bewaard (`LAZY_DIR`).
