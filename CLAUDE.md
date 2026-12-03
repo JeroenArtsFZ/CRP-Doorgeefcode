@@ -10,7 +10,8 @@ Offline webapp (PWA) voor het lab van Fonkelzorg. Een medewerker scant met de te
 - App: `https://jeroenartsfz.github.io/CRP-Doorgeefcode/`
 - Landingspagina met installatieknop: `.../installeren.html`
 - Gehost via GitHub Pages vanaf de branch `main`, map root.
-- Huidige versie: **1.4.1**. Zie `LEESMIJ.md` voor de versiegeschiedenis.
+- Huidige versie: **1.5.0, proefversie** (ZD-code lezen, huisstijl apps). De branch `zd-code-lezen` blijft daarnaast als testversie gepubliceerd op `.../CRP-Doorgeefcode/test/`. Zie `LEESMIJ.md` voor de versiegeschiedenis.
+- Publicatie via `.github/workflows/pages.yml`: `main` in de hoofdmap, de testbranch in `/test/`. Vereist Pages-bron "GitHub Actions" en de testbranch als toegestane deployment branch van de environment `github-pages`.
 
 ## Bestanden
 
@@ -23,8 +24,11 @@ Offline webapp (PWA) voor het lab van Fonkelzorg. Een medewerker scant met de te
 | `sw.js` | Service worker: network-first voor pagina's, cache-first voor overige bestanden |
 | `manifest.webmanifest` | Naam "ZD code scanner", korte naam "ZD scanner" |
 | `lib/` | JsBarcode 3.11.6, @zxing/library 0.21.3 (UMD), qrcode-generator 1.4.4. Lokaal meegeleverd, nooit via CDN |
-| `fonts/` | Montserrat 700, Open Sans 400/700 (woff2, OFL) |
-| `icons/` | App-iconen in huisstijl |
+| `lib/tesseract/` | Tesseract.js 7.0.0 en tesseract.js-core 7.0.0 (alleen de LSTM-kernen, met en zonder SIMD) en een uitgekleed Engels fast-model (`eng.traineddata.gz`, 0,37 MB). Herkomst en uitkleden: `lib/tesseract/HERKOMST.md` |
+| `testpagina.html` | Fictieve testcodes voor ZD-code lezen. Testgereedschap: teksten staan hier bewust in de pagina zelf, niet in `teksten.js` |
+| `.github/workflows/pages.yml` | Publicatie op GitHub Pages: app en testversie |
+| `fonts/` | Montserrat 400/500/600/700 (woff2, OFL, van @fontsource/montserrat 5.3.0) |
+| `icons/` | App-iconen in huisstijl (achtergrond `#337d82`, streepjes `#1c2b2c`) |
 
 Er is geen build-stap en er zijn geen dependencies om te installeren.
 
@@ -33,22 +37,31 @@ Er is geen build-stap en er zijn geen dependencies om te installeren.
 **Privacy en beveiliging**
 - De app slaat geen codes of beelden op en verstuurt zelf niets. Geen analytics, tracking, accounts of scangeschiedenis.
 - Geen externe verzoeken: alle scripts, lettertypen en iconen komen uit de repository.
-- Lokale opslag alleen voor `crp.torch` (lamp aan/uit) en `crp.cameraId` (gekozen camera).
+- Lokale opslag alleen voor `crp.torch` (lamp aan/uit) en `crp.cameraId` (gekozen camera). Alleen in de testversie (pad bevat `/test/`) ook `crp.testlog`, en dan alleen met fictieve testcodes (ZD0 + Luhn-controlecijfer); andere codes worden niet vastgelegd.
 - Een getoonde code wist zichzelf na `EXPIRE_MIN` = 10 minuten.
-- Alleen het gele kader (plus 4% marge) wordt op barcodes geanalyseerd. Er is geen tekstherkenning.
+- Alleen het gele kader (plus 4% marge) wordt op barcodes geanalyseerd.
+- Tekstherkenning (vanaf 1.5.0, tabblad **ZD-code lezen**): alleen de uitsnede van het kader (zonder marge), alleen na een tik op **Lees code**, op de telefoon zelf. Van de tekst wordt alleen een ZD-code gebruikt; de overige tekst en de beelden worden niet bewaard. De herkenner wordt afgesloten als de camera stopt. Tesseract mag niets in de browseropslag zetten (`cacheMethod: "none"`); offline werkt via de service worker. **Bewuste afwijking (keuze Jeroen, 3-12-2026):** 1.5.0 is als proefversie naar `main` gegaan voordat de FG-analyse en voortoets DPIA op de tekstherkenning zijn bijgewerkt, en voordat het meetcriterium (≥95% direct goed bij ~60 pogingen, ook iPhone) is gehaald (eerste meting: 8/9 direct goed, 0 fout bevestigd, één Android). Die aanvulling volgt parallel; daarna kan de proefstatus eraf.
 - De camera stopt bij een gevonden code, bij Annuleren en als de app naar de achtergrond gaat.
 
 **Verwijscode**
 - Formaat `CODE_FORMAT = /^ZD\d{9}$/`, bijvoorbeeld ZD198632377.
 - Een afwijkende code geeft altijd (live scannen, foto en handmatig) de melding "Dit lijkt geen verwijscode" met **Opnieuw** of **Toch gebruiken**.
 - Een code wordt pas geaccepteerd na `CONFIRM_READS` = 2 gelijke lezingen. Na Opnieuw wordt dezelfde code 4 seconden genegeerd.
+- ZD-code lezen: maximaal `OCR_FRAMES` = 3 beelden, minstens `OCR_AGREE` = 2 gelijke lezingen, daarna altijd de controlestap (uitsnede, aanpasbare code, **Opnieuw** / **Bevestig**). Herstel van bekende verwarringen (Z/2, D/0, gemiste Z) gebeurt in `findCodes`; een herstelde code heeft lagere voorkeur dan een code die al klopte.
+- Handmatige invoer (vanaf 1.5.0): ZD staat vast, alleen 9 cijfers; **Toon** werkt pas bij 9 cijfers. Daardoor kan een code die niet met ZD begint handmatig niet meer worden ingevoerd (bewuste keuze van Jeroen, 3-12-2026).
+
+**Proefversie (vanaf 1.5.0)**
+- Bij elke start een opstartmelding (`#pilotWarn`): "Let op: proefversie" / "Niet geschikt om extern te delen." met **Begrepen**. Er wordt niets onthouden, dus de melding komt bij elke start terug. Teksten: `proefTitel`, `proefTekst` in `teksten.js`.
+- Feedback: regel onderaan het hoofdscherm, "Laat het weten aan Jeroen via Teams" (`feedbackRegel`). De app verstuurt zelf niets.
+- Let op: de opstartmelding zegt "niet geschikt om extern te delen", terwijl de VASTE AFSPRAAK in Privacy en veilig delen delen buiten Fonkelzorg toestaat. Bij het opheffen van de proefstatus de melding weghalen; de afspraak is niet gewijzigd.
 
 **Delen**
 - Na een tik op Delen verschijnt altijd eerst de privacywaarschuwing "Let op bij delen" met "Wil je doorgaan met delen?" (**Nee** / **Ja, delen**). Alleen bij Ja opent `navigator.share` met de code als tekst. Zonder deelmenu wordt de code naar het klembord gekopieerd.
 - De afspraken staan in de uitklapper "Privacy en veilig delen": alleen via Outlook of Teams; buiten Fonkelzorg alleen als het past bij het zorgproces; nooit samen met naam, geboortedatum of BSN; fouten melden bij de praktijkhouder (zonder contactgegevens).
 
 **Hoofdscherm (1.3.1)**
-- Volgorde: titel, codevak, knop **Code scannen**, status, uitklappers Handmatige invoer, Instructie gebruik, Scan tips, Privacy en veilig delen, versie.
+- Volgorde: (opstartmelding proefversie,) header met logo en appnaam, codevak, knop **Code scannen**, status, uitklappers Handmatige invoer, Instructie gebruik, Scan tips, Privacy en veilig delen, feedbackregel, versie. Uitklappers standaard ingeklapt.
+- Camerascherm (vanaf 1.5.0): tabbladen **Barcode** (standaard bij elke start) en **ZD-code lezen** bovenaan. In ZD-code lezen staat een vaste gele lijn in het kader en de brede knop **Lees code** direct onder het kader.
 - Het codevak is leeg en gevuld even hoog: `.codearea` stapelt het resultaatpaneel (met de klasse `ghost` onzichtbaar gevuld met `ZD000000000`) en het lege vak. Zo blijft de knop op een vaste plek.
 - Het lege vak toont een vervaagd **willekeurig** streeppatroon. Dat mag nooit een echte, scanbare barcode worden.
 
@@ -62,16 +75,25 @@ Er is geen build-stap en er zijn geen dependencies om te installeren.
 
 ## Huisstijl Fonkelzorg
 
-Licht thema. Tokens staan bovenin de CSS van `index.html`:
-`--teal #2b7175`, `--teal-dark #1f5558`, `--yellow #e4c800` (accent, nooit voor tekst op wit), `--bg #f4f7f7`, `--fg #1f2b33`, `--muted #4f5f69`, `--line #d5e0e1`. Koppen in Montserrat 700, tekst in Open Sans. Het logo is alleen de hexagon (zes paden, viewBox `0 0 57.74 50`), zie de header van `index.html`.
+Vanaf 1.5.0 volgen alle schermen (app, camerascherm, vensters, installatiepagina en de testbalk van de testpagina) de huisstijl voor **apps en het Gloeicentrum** (skill `gloeicentrum-huisstijl`, design system van het Gloeicentrum, 13-11-2026). De tokens staan bovenin de CSS van `index.html` en `installeren.html`:
+- Kleuren: `--primary-700 #337d82` (hover `--primary-800 #275f63`, licht `--primary-100 #e3f1f2`, kaartrand `--primary-300 #89c8cc`), `--secondary-700 #e4c800` (alleen accent: kader, merkbalk, lamp; nooit voor tekst op wit), `--success-700 #48aa85`, `--danger-*` voor fouten. Tekst `--ink #1c2b2c` op `--bg #eef1f1`; kleine toelichting in `--ink-3` of donkerder (niet `--muted`/`--faint`). Waarschuwingen (formaatcontrole, delen, testbalk) in de amber `--attentie-*`-tokens.
+- Lettertype: alleen **Montserrat** 400/500/600/700 (`fonts/`), body `letter-spacing:-0.01em`, antialiased. Paginakop 20px/700, sectiekop 16px/700, blokkop 15px/700. Codes in Montserrat met `tabular-nums`.
+- Bovenaan elke pagina de **merkbalk** (4px, gradient `#F2E559 #E4C800 #8DD0E1 #337D82 #48AA85 #A2D0AA`) en een witte header van 64px met het **algemene logo** (beeldmerk + woordmerk), een dunne verticale lijn en daarnaast de appnaam "ZD code scanner" (16px, 600, `--ink-2`), zoals in het Gloeicentrum. In de app is die appnaam de `h1`; een aparte paginatitel onder de header is er niet meer. Nooit de naam Fonkelzorg zonder beeldmerk.
+- Kaarten: wit, rand 1px `--primary-300`, radius 11px, `--shadow-card`. Vensters: radius 16px, `--shadow-pop`. Invoervelden: rand 1,5px `--line`, radius 8px, focus rand `--primary-500` + ring `--focus-ring`.
+- Knoppen: radius 7px, gewicht 600, primair `--primary-700` (hover `--primary-800`), secundair rand en tekst `--primary-700` (hover `--primary-100`). Links zonder onderstreping.
+- Spacing in stappen van 4, 8, 12, 16, 24, 32px. Breekpunt installatiepagina 900px.
+
+**Bewuste afwijking (keuze Jeroen, 3-12-2026):** de stijlgids heeft geen regels voor mobiele UI. Daarom houden we grote duimknoppen: 64px hoog voor **Code scannen** en **Lees code**, 52px voor de overige knoppen in app en vensters, 56/48px op de installatiepagina, met grotere tekst (1–1,1rem) in plaats van 40px en 13,5px. Kleuren, radius, gewicht en hover volgen wel de stijlgids.
+
+Het nagebootste verwijsscherm op `testpagina.html` gebruikt bewust een systeemlettertype (het lijkt op het echte scherm); alleen de testbalk volgt de huisstijl.
 
 ## Nieuwe versie uitbrengen
 
 Bij elke wijziging die op de telefoons moet landen:
-1. Verhoog `VERSION` in `sw.js` (nu `crp-doorgeefcode-v8`). Zonder deze stap halen telefoons de update niet betrouwbaar op.
+1. Verhoog `VERSION` in `sw.js` (nu `v11`; de cachenaam is `crp-doorgeefcode-v11`, in de testversie `crp-doorgeefcode-test-v11`). Zonder deze stap halen telefoons de update niet betrouwbaar op.
 2. Pas het versienummer aan in `data-var-versie` van `.version` in `index.html` en van de footer in `installeren.html`.
 3. Voeg een regel toe aan de versietabel in `LEESMIJ.md`.
-4. Nieuwe bestanden die offline nodig zijn, zet je in `FILES` in `sw.js`.
+4. Nieuwe bestanden die offline nodig zijn, zet je in `FILES` in `sw.js`. Uitzondering: `lib/tesseract/` wordt niet vooraf opgehaald maar bij het eerste gebruik bewaard (`LAZY_DIR`).
 
 ## Werkwijze met Jeroen
 
@@ -96,6 +118,7 @@ Gebruik Playwright met Chromium:
 - **Testbeelden:** maak een y4m van 720x1280 met ffmpeg. Gebruik een lichte achtergrond (ongeveer RGB 232,234,236). Een donkere achtergrond rond de barcode laat de quiet zone wegvallen en dan faalt het lezen. Zet de barcode met een gehele schaal op de plek van het kader (midden, ongeveer 42% van de hoogte).
 - **Zelf te controleren:** formaatcontrole, waarschuwing, delen (zonder `navigator.share` valt het terug op het klembord) en dat de knop op 360, 390 en 430 px breed niet verschuift.
 - **Lamp:** te simuleren door `MediaStreamTrack.prototype.getCapabilities` en `applyConstraints` te overschrijven.
+- **ZD-code lezen:** testbeelden van 720x1280 met de code als tekst op ongeveer 42% van de hoogte, ruim binnen het kader (begin van de tekst niet tegen de linkerrand: een half afgesneden Z wordt gemist). Open de app via een pad met `/test/` om het testlog te controleren; `window.__ocrTekst` bevat daar de ruwe herkende tekst.
 - **Niet te testen in de testbrowser:** de echte lamp en belichting, en de installatieknop op Android. Dat test Jeroen op echte toestellen.
 
 ## Openstaand (intern bij Fonkelzorg, niet zelf oppakken zonder vraag)

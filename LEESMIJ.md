@@ -1,4 +1,4 @@
-# ZD code scanner, offline app (PWA) – versie 1.4.1
+# ZD code scanner, offline app (PWA) – versie 1.5.0 (proefversie)
 
 Deze map is een complete webapp. Hij wordt één keer via een https-adres op de telefoon geïnstalleerd. Daarna werkt hij zonder internet.
 
@@ -14,8 +14,9 @@ Alles gebeurt op de telefoon zelf: barcode scannen binnen het gele kader, lezen 
 | `sw.js` | Zorgt dat de app offline werkt |
 | `teksten.js` | Alle teksten van de app en de landingspagina. Hier pas je teksten aan |
 | `vertalen.js` | Zet de teksten uit `teksten.js` op de pagina. Niet aanpassen |
-| `lib/` | Scanbibliotheken (JsBarcode, ZXing) en QR-generator, lokaal meegeleverd |
-| `fonts/` | Huisstijllettertypen Montserrat en Open Sans |
+| `lib/` | Scanbibliotheken (JsBarcode, ZXing), QR-generator en tekstherkenning (`lib/tesseract/`), lokaal meegeleverd |
+| `testpagina.html` | Fictieve ZD-codes om ZD-code lezen te testen (alleen voor testen) |
+| `fonts/` | Huisstijllettertype Montserrat |
 | `icons/` | App-iconen |
 | `CLAUDE.md` | Context en afspraken voor Claude bij verder werken in Claude Code |
 
@@ -52,6 +53,22 @@ Open de app daarna één keer vanaf het beginscherm. Vanaf dat moment werkt hij 
 
 Vanaf versie 1.1.1 haalt de app bij elke start met internet de nieuwste versie op en ververst hij zichzelf. Dat gebeurt nooit terwijl er een code op het scherm staat of de camera aan is. GitHub Pages heeft na het uploaden een paar minuten nodig voordat de nieuwe versie overal zichtbaar is.
 
+## Testversie (/test/)
+
+De branch `zd-code-lezen` wordt automatisch gepubliceerd op `https://jeroenartsfz.github.io/CRP-Doorgeefcode/test/`. De echte app (branch `main`) blijft op het gewone adres. Dit regelt `.github/workflows/pages.yml`.
+
+Eenmalig nodig in GitHub (Settings van de repository):
+1. **Pages** → Source: **GitHub Actions**.
+2. **Environments** → `github-pages` → Deployment branches: voeg `zd-code-lezen` toe.
+
+Zo test je:
+1. Open op de computer `.../test/testpagina.html`. Die toont fictieve testcodes (ZD0 + 8 cijfers, het laatste is een controlecijfer). Met de spatiebalk krijg je een nieuwe code; de lettergrootte is instelbaar.
+2. Open op de telefoon `.../test/` (eventueel installeren; dat wordt een aparte app naast de echte). Bovenaan staat een gele testbalk.
+3. Lees de codes met **ZD-code lezen** en bevestig ze, net als in het echte gebruik. Pas een fout gelezen teken aan voordat je bevestigt.
+4. De testbalk telt mee: pogingen, percentage direct goed, fout bevestigd en niet gelezen. Met **Log exporteren (CSV)** deel of download je het log.
+
+Het testlog bestaat alleen in de testversie (`crp.testlog` op de telefoon) en bewaart alleen fictieve testcodes; van andere codes wordt niets vastgelegd. Doel: minstens 95% direct goed en 0 keer fout bevestigd.
+
 ## Teksten aanpassen
 
 Alle teksten staan in `teksten.js`, gegroepeerd per scherm. Elke regel is een sleutel met een tekst, bijvoorbeeld `knopWissen: "Klaar, wissen",`.
@@ -69,6 +86,9 @@ Alle teksten staan in `teksten.js`, gegroepeerd per scherm. Elke regel is een sl
 
 - Op een iPhone kan iOS bij elke start van de app opnieuw om cameratoestemming vragen. Dat is een beperking van Apple.
 - Start de camera niet, dan biedt de app een gewone foto aan als reserve.
+- **Proefversie (1.5.0):** bij elke start toont de app de melding "Let op: proefversie" met **Begrepen**. Onderaan staat waar feedback naartoe kan (Jeroen, via Teams).
+- **ZD-code lezen:** tabblad in het camerascherm. Zet de ZD-code op de gele lijn en tik op **Lees code**. De app neemt maximaal 3 beelden en accepteert een code pas als 2 lezingen gelijk zijn. Daarna volgt altijd de controlestap (uitsnede en gelezen code naast elkaar, aanpassen kan, dan **Bevestig**). Alleen het kader wordt gelezen; van de tekst wordt alleen de ZD-code bewaard, beelden en overige tekst verdwijnen meteen. De tekstherkenning (ongeveer 1,5 MB gecomprimeerd) laadt pas bij het eerste gebruik van het tabblad en werkt daarna offline.
+- **Handmatige invoer:** ZD staat vast, je typt alleen de 9 cijfers. Een geplakte complete code (ook met punt) wordt opgeschoond.
 - **Lamp:** de lampknop verschijnt alleen op toestellen die het ondersteunen (Android met Chrome, iPhone vanaf ongeveer iOS 17.5). De keuze wordt onthouden.
 - **Belichting:** waar het toestel het ondersteunt, meet de camera licht en scherpte op het gele kader.
 - **Formaatcontrole:** een verwijscode is `ZD` gevolgd door 9 cijfers. Bij een afwijkende code toont de app "Dit lijkt geen verwijscode" met de keuze **Opnieuw** of **Toch gebruiken**. Het formaat staat in `CODE_FORMAT` in `index.html`.
@@ -76,7 +96,7 @@ Alle teksten staan in `teksten.js`, gegroepeerd per scherm. Elke regel is een sl
 - **Privacy en veilig delen:** uitklapper op het hoofdscherm met de afspraken: alleen Outlook of Teams, nooit samen met naam, geboortedatum of BSN, fouten melden bij de praktijkhouder.
 - De code wordt na 10 minuten automatisch gewist. Dat stel je in bij `EXPIRE_MIN` in `index.html`.
 - Leg het gebruik vast in het kwaliteitssysteem van het lab, net als bij andere werkwijzen rond monsteridentificatie.
-- De bibliotheken JsBarcode, ZXing en de QR-generator vallen onder open-sourcelicenties (MIT), de lettertypen onder de SIL Open Font License. De licentieteksten staan in `lib/` en `fonts/`.
+- De bibliotheken JsBarcode, ZXing en de QR-generator vallen onder open-sourcelicenties (MIT), Tesseract.js en het taalmodel onder Apache-2.0, de lettertypen onder de SIL Open Font License. De licentieteksten staan in `lib/` en `fonts/`.
 
 ## Bijwerken van 1.0 naar 1.1 op GitHub
 
@@ -110,3 +130,4 @@ Deel met collega's het adres van `installeren.html`, bijvoorbeeld `https://jeroe
 | 1.3.1 | Rustiger hoofdscherm: knop Code scannen onder het codevak op een vaste plek, vervaagde voorbeeldbarcode als leeg vak, uitleg naar uitklapper Instructie gebruik, uitklappers hernoemd |
 | 1.4.0 | Nieuwe naam ZD code scanner en "het apparaat" in plaats van "het CRP-apparaat". Beter scannen op iPhone. Alle teksten staan in `teksten.js`, voorbereid op meer talen |
 | 1.4.1 | iPhone: instructie "camera één keer toestaan" op de installatiepagina en als laatste stap in het installatievenster, plus een tip onder Scan tips (alleen op iPhone) |
+| 1.5.0 (proefversie) | Camerascherm met tabbladen **Barcode** en **ZD-code lezen**: de ZD-code als tekst lezen (Tesseract.js, op de telefoon), met verplichte controlestap. Handmatige invoer met vaste ZD en alleen 9 cijfers. Alle schermen en de installatiepagina in de huisstijl voor apps (Gloeicentrum): merkbalk, header met logo, alleen Montserrat; grote duimknoppen als bewuste afwijking. Testpagina met fictieve codes en testlog (alleen in /test/) |
