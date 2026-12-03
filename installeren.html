@@ -55,9 +55,11 @@ li a,p a{color:var(--primary-700);font-weight:600}
 /* merkbalk en header */
 .fz-merkbalk{height:var(--fz-merkbalk-h);background:var(--merkbalk)}
 .fz-header{height:var(--fz-header-h);background:var(--surface);border-bottom:1px solid var(--line)}
-.fz-header .wrap{height:100%;display:flex;align-items:center;gap:16px}
-.fz-header svg{height:32px;width:auto;display:block;flex:none}
-.fz-header .app{margin-left:auto;font-weight:600;font-size:15px;color:var(--ink-2)}
+.fz-header .wrap{height:100%;display:flex;align-items:center;gap:12px}
+.fz-header svg{height:28px;width:auto;display:block;flex:none}
+/* appnaam naast het logo, gescheiden door een verticale lijn (zoals in het Gloeicentrum) */
+.fz-header .sep{width:1px;height:24px;background:var(--line);flex:none}
+.fz-header .app{font-weight:600;font-size:16px;color:var(--ink-2);letter-spacing:-0.015em;white-space:nowrap}
 
 /* bovenste deel */
 .hero{background:var(--surface);border-bottom:1px solid var(--line)}
@@ -79,10 +81,11 @@ li a,p a{color:var(--primary-700);font-weight:600}
 .phone{justify-self:center;width:250px;max-width:100%;aspect-ratio:9/18;background:var(--ink);border-radius:36px;padding:12px;box-shadow:var(--shadow-pop)}
 .screen{height:100%;background:var(--bg);border-radius:26px;display:flex;flex-direction:column;overflow:hidden}
 .screen .mb{height:3px;background:var(--merkbalk);flex:none}
-.screen .bar{background:var(--surface);border-bottom:1px solid var(--line);padding:8px 12px;flex:none}
-.screen .bar svg{height:16px;width:auto;display:block}
+.screen .bar{background:var(--surface);border-bottom:1px solid var(--line);padding:8px 12px;flex:none;display:flex;align-items:center;gap:6px}
+.screen .bar svg{height:14px;width:auto;display:block;flex:none}
+.screen .bar i{width:1px;height:12px;background:var(--line)}
+.screen .bar span{font-size:.6rem;font-weight:600;color:var(--ink-2);white-space:nowrap}
 .screen .body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
-.screen .title{font-weight:700;font-size:.8rem;letter-spacing:-0.02em}
 .screen .card{background:#fff;border-radius:8px;border:1px solid var(--primary-300);box-shadow:var(--shadow-card);padding:12px 8px;display:flex;flex-direction:column;gap:8px;align-items:center}
 .screen .card small{font-size:.55rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:700;align-self:flex-start}
 .screen .card svg{width:100%;height:auto}
@@ -159,6 +162,7 @@ footer svg{height:20px;width:auto;display:block}
 <path d="M205.283 18.1489V21.497C204.974 21.4416 204.72 21.4139 204.466 21.4139C201.796 21.4139 200.106 22.9887 200.106 26.0551V33.3378H196.592V18.3198H199.94V20.5134C200.951 18.9386 202.78 18.1535 205.283 18.1535" fill="#337D82"/>
 <path d="M223.026 18.3198V31.0565C223.026 36.5104 220.186 38.9857 214.926 38.9857C212.113 38.9857 209.329 38.2561 207.615 36.8475L209.19 34.206C210.511 35.3051 212.649 36.0071 214.727 36.0071C218.043 36.0071 219.507 34.4877 219.507 31.4536V30.6639C218.269 32.0124 216.496 32.6589 214.473 32.6589C210.169 32.6589 206.881 29.7357 206.881 25.3762C206.881 21.0168 210.169 18.1489 214.473 18.1489C216.584 18.1489 218.44 18.8232 219.673 20.3148V18.3198H223.021H223.026ZM219.567 25.3762C219.567 22.8455 217.655 21.1322 215.013 21.1322C212.372 21.1322 210.432 22.8455 210.432 25.3762C210.432 27.9069 212.344 29.6803 215.013 29.6803C217.683 29.6803 219.567 27.9346 219.567 25.3762Z" fill="#337D82"/>
 </svg>
+    <span class="sep" aria-hidden="true"></span>
     <span class="app" data-t="titel"></span>
   </div>
 </header>
@@ -205,9 +209,8 @@ footer svg{height:20px;width:auto;display:block}
 <path d="M177.219 25.8242C177.219 21.3262 180.595 18.1489 185.204 18.1489C189.812 18.1489 193.216 21.3262 193.216 25.8242C193.216 30.3222 189.868 33.5271 185.204 33.5271C180.539 33.5271 177.219 30.3222 177.219 25.8242ZM189.674 25.8242C189.674 22.9564 187.762 21.1276 185.204 21.1276C182.645 21.1276 180.761 22.9564 180.761 25.8242C180.761 28.692 182.673 30.5208 185.204 30.5208C187.734 30.5208 189.674 28.692 189.674 25.8242Z" fill="#337D82"/>
 <path d="M205.283 18.1489V21.497C204.974 21.4416 204.72 21.4139 204.466 21.4139C201.796 21.4139 200.106 22.9887 200.106 26.0551V33.3378H196.592V18.3198H199.94V20.5134C200.951 18.9386 202.78 18.1535 205.283 18.1535" fill="#337D82"/>
 <path d="M223.026 18.3198V31.0565C223.026 36.5104 220.186 38.9857 214.926 38.9857C212.113 38.9857 209.329 38.2561 207.615 36.8475L209.19 34.206C210.511 35.3051 212.649 36.0071 214.727 36.0071C218.043 36.0071 219.507 34.4877 219.507 31.4536V30.6639C218.269 32.0124 216.496 32.6589 214.473 32.6589C210.169 32.6589 206.881 29.7357 206.881 25.3762C206.881 21.0168 210.169 18.1489 214.473 18.1489C216.584 18.1489 218.44 18.8232 219.673 20.3148V18.3198H223.021H223.026ZM219.567 25.3762C219.567 22.8455 217.655 21.1322 215.013 21.1322C212.372 21.1322 210.432 22.8455 210.432 25.3762C210.432 27.9069 212.344 29.6803 215.013 29.6803C217.683 29.6803 219.567 27.9346 219.567 25.3762Z" fill="#337D82"/>
-</svg></div>
+</svg><i></i><span data-t="titel"></span></div>
           <div class="body">
-          <div class="title" data-t="titel"></div>
           <div class="card">
             <small data-t="houdOnderScanner"></small>
             <svg id="demoBarcode"></svg>

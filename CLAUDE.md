@@ -55,7 +55,7 @@ Er is geen build-stap en er zijn geen dependencies om te installeren.
 - De afspraken staan in de uitklapper "Privacy en veilig delen": alleen via Outlook of Teams; buiten Fonkelzorg alleen als het past bij het zorgproces; nooit samen met naam, geboortedatum of BSN; fouten melden bij de praktijkhouder (zonder contactgegevens).
 
 **Hoofdscherm (1.3.1)**
-- Volgorde: titel, codevak, knop **Code scannen**, status, uitklappers Handmatige invoer, Instructie gebruik, Scan tips, Privacy en veilig delen, versie. Uitklappers standaard ingeklapt.
+- Volgorde: header met logo en appnaam, codevak, knop **Code scannen**, status, uitklappers Handmatige invoer, Instructie gebruik, Scan tips, Privacy en veilig delen, versie. Uitklappers standaard ingeklapt.
 - Camerascherm (vanaf 1.5.0): tabbladen **Barcode** (standaard bij elke start) en **ZD-code lezen** bovenaan. In ZD-code lezen staat een vaste gele lijn in het kader en de brede knop **Lees code** direct onder het kader.
 - Het codevak is leeg en gevuld even hoog: `.codearea` stapelt het resultaatpaneel (met de klasse `ghost` onzichtbaar gevuld met `ZD000000000`) en het lege vak. Zo blijft de knop op een vaste plek.
 - Het lege vak toont een vervaagd **willekeurig** streeppatroon. Dat mag nooit een echte, scanbare barcode worden.
@@ -73,7 +73,7 @@ Er is geen build-stap en er zijn geen dependencies om te installeren.
 Vanaf 1.5.0 volgen alle schermen (app, camerascherm, vensters, installatiepagina en de testbalk van de testpagina) de huisstijl voor **apps en het Gloeicentrum** (skill `gloeicentrum-huisstijl`, design system van het Gloeicentrum, 13-11-2026). De tokens staan bovenin de CSS van `index.html` en `installeren.html`:
 - Kleuren: `--primary-700 #337d82` (hover `--primary-800 #275f63`, licht `--primary-100 #e3f1f2`, kaartrand `--primary-300 #89c8cc`), `--secondary-700 #e4c800` (alleen accent: kader, merkbalk, lamp; nooit voor tekst op wit), `--success-700 #48aa85`, `--danger-*` voor fouten. Tekst `--ink #1c2b2c` op `--bg #eef1f1`; kleine toelichting in `--ink-3` of donkerder (niet `--muted`/`--faint`). Waarschuwingen (formaatcontrole, delen, testbalk) in de amber `--attentie-*`-tokens.
 - Lettertype: alleen **Montserrat** 400/500/600/700 (`fonts/`), body `letter-spacing:-0.01em`, antialiased. Paginakop 20px/700, sectiekop 16px/700, blokkop 15px/700. Codes in Montserrat met `tabular-nums`.
-- Bovenaan elke pagina de **merkbalk** (4px, gradient `#F2E559 #E4C800 #8DD0E1 #337D82 #48AA85 #A2D0AA`) en een witte header van 64px met het **algemene logo** (beeldmerk + woordmerk). Nooit de naam Fonkelzorg zonder beeldmerk.
+- Bovenaan elke pagina de **merkbalk** (4px, gradient `#F2E559 #E4C800 #8DD0E1 #337D82 #48AA85 #A2D0AA`) en een witte header van 64px met het **algemene logo** (beeldmerk + woordmerk), een dunne verticale lijn en daarnaast de appnaam "ZD code scanner" (16px, 600, `--ink-2`), zoals in het Gloeicentrum. In de app is die appnaam de `h1`; een aparte paginatitel onder de header is er niet meer. Nooit de naam Fonkelzorg zonder beeldmerk.
 - Kaarten: wit, rand 1px `--primary-300`, radius 11px, `--shadow-card`. Vensters: radius 16px, `--shadow-pop`. Invoervelden: rand 1,5px `--line`, radius 8px, focus rand `--primary-500` + ring `--focus-ring`.
 - Knoppen: radius 7px, gewicht 600, primair `--primary-700` (hover `--primary-800`), secundair rand en tekst `--primary-700` (hover `--primary-100`). Links zonder onderstreping.
 - Spacing in stappen van 4, 8, 12, 16, 24, 32px. Breekpunt installatiepagina 900px.
