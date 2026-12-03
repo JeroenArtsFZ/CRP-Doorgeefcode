@@ -1,0 +1,61 @@
+# Publiceert de app op GitHub Pages:
+# - de branch main in de hoofdmap (de echte app, zoals nu)
+# - de testbranch (TEST_BRANCH) in de submap /test/, alleen als die branch bestaat
+# Vereist eenmalig: Settings > Pages > Source = "GitHub Actions", en bij
+# Settings > Environments > github-pages de testbranch toestaan als deployment branch.
+name: Pages (app + testversie)
+
+on:
+  push:
+    branches: [main, zd-code-lezen]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  TEST_BRANCH: zd-code-lezen
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: App (main) ophalen
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+
+      - name: Testversie ophalen
+        id: test
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: ${{ env.TEST_BRANCH }}
+          path: testsrc
+
+      - name: Site samenstellen
+        run: |
+          rm -rf site/.git site/.github
+          if [ -d testsrc ] && [ "${{ steps.test.outcome }}" = "success" ]; then
+            rm -rf testsrc/.git testsrc/.github
+            mkdir -p site/test
+            cp -r testsrc/. site/test/
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Publiceren
+        id: deployment
+        uses: actions/deploy-pages@v4
