@@ -3,6 +3,7 @@
 # - de testbranch (TEST_BRANCH) in de submap /test/, alleen als die branch bestaat
 # Vereist eenmalig: Settings > Pages > Source = "GitHub Actions", en bij
 # Settings > Environments > github-pages de testbranch toestaan als deployment branch.
+# Mislukt alleen "Publiceren"? Kies bij de run "Re-run failed jobs"; het artifact blijft bewaard.
 name: Pages (app + testversie)
 
 on:
@@ -23,11 +24,10 @@ env:
   TEST_BRANCH: zd-code-lezen
 
 jobs:
-  deploy:
+  # Twee jobs, zoals het standaardsjabloon van GitHub: bij een storing kan
+  # alleen "deploy" opnieuw draaien zonder een tweede artifact te maken.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: App (main) ophalen
         uses: actions/checkout@v4
@@ -56,6 +56,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publiceren
         id: deployment
         uses: actions/deploy-pages@v4
