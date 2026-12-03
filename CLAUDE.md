@@ -10,7 +10,7 @@ Offline webapp (PWA) voor het lab van Fonkelzorg. Een medewerker scant met de te
 - App: `https://jeroenartsfz.github.io/CRP-Doorgeefcode/`
 - Landingspagina met installatieknop: `.../installeren.html`
 - Gehost via GitHub Pages vanaf de branch `main`, map root.
-- Huidige versie: **1.4.1** op `main`. Op de branch `zd-code-lezen` staat het prototype **1.5.0** (ZD-code lezen), gepubliceerd als testversie op `.../CRP-Doorgeefcode/test/`. Zie `LEESMIJ.md` voor de versiegeschiedenis.
+- Huidige versie: **1.5.0, proefversie** (ZD-code lezen, huisstijl apps). De branch `zd-code-lezen` blijft daarnaast als testversie gepubliceerd op `.../CRP-Doorgeefcode/test/`. Zie `LEESMIJ.md` voor de versiegeschiedenis.
 - Publicatie via `.github/workflows/pages.yml`: `main` in de hoofdmap, de testbranch in `/test/`. Vereist Pages-bron "GitHub Actions" en de testbranch als toegestane deployment branch van de environment `github-pages`.
 
 ## Bestanden
@@ -40,7 +40,7 @@ Er is geen build-stap en er zijn geen dependencies om te installeren.
 - Lokale opslag alleen voor `crp.torch` (lamp aan/uit) en `crp.cameraId` (gekozen camera). Alleen in de testversie (pad bevat `/test/`) ook `crp.testlog`, en dan alleen met fictieve testcodes (ZD0 + Luhn-controlecijfer); andere codes worden niet vastgelegd.
 - Een getoonde code wist zichzelf na `EXPIRE_MIN` = 10 minuten.
 - Alleen het gele kader (plus 4% marge) wordt op barcodes geanalyseerd.
-- Tekstherkenning (vanaf 1.5.0, tabblad **ZD-code lezen**): alleen de uitsnede van het kader (zonder marge), alleen na een tik op **Lees code**, op de telefoon zelf. Van de tekst wordt alleen een ZD-code gebruikt; de overige tekst en de beelden worden niet bewaard. De herkenner wordt afgesloten als de camera stopt. Tesseract mag niets in de browseropslag zetten (`cacheMethod: "none"`); offline werkt via de service worker. De FG-analyse en voortoets DPIA moeten hierop worden bijgewerkt voordat dit naar `main` gaat.
+- Tekstherkenning (vanaf 1.5.0, tabblad **ZD-code lezen**): alleen de uitsnede van het kader (zonder marge), alleen na een tik op **Lees code**, op de telefoon zelf. Van de tekst wordt alleen een ZD-code gebruikt; de overige tekst en de beelden worden niet bewaard. De herkenner wordt afgesloten als de camera stopt. Tesseract mag niets in de browseropslag zetten (`cacheMethod: "none"`); offline werkt via de service worker. **Bewuste afwijking (keuze Jeroen, 3-12-2026):** 1.5.0 is als proefversie naar `main` gegaan voordat de FG-analyse en voortoets DPIA op de tekstherkenning zijn bijgewerkt, en voordat het meetcriterium (≥95% direct goed bij ~60 pogingen, ook iPhone) is gehaald (eerste meting: 8/9 direct goed, 0 fout bevestigd, één Android). Die aanvulling volgt parallel; daarna kan de proefstatus eraf.
 - De camera stopt bij een gevonden code, bij Annuleren en als de app naar de achtergrond gaat.
 
 **Verwijscode**
@@ -50,12 +50,17 @@ Er is geen build-stap en er zijn geen dependencies om te installeren.
 - ZD-code lezen: maximaal `OCR_FRAMES` = 3 beelden, minstens `OCR_AGREE` = 2 gelijke lezingen, daarna altijd de controlestap (uitsnede, aanpasbare code, **Opnieuw** / **Bevestig**). Herstel van bekende verwarringen (Z/2, D/0, gemiste Z) gebeurt in `findCodes`; een herstelde code heeft lagere voorkeur dan een code die al klopte.
 - Handmatige invoer (vanaf 1.5.0): ZD staat vast, alleen 9 cijfers; **Toon** werkt pas bij 9 cijfers. Daardoor kan een code die niet met ZD begint handmatig niet meer worden ingevoerd (bewuste keuze van Jeroen, 3-12-2026).
 
+**Proefversie (vanaf 1.5.0)**
+- Bij elke start een opstartmelding (`#pilotWarn`): "Let op: proefversie" / "Niet geschikt om extern te delen." met **Begrepen**. Er wordt niets onthouden, dus de melding komt bij elke start terug. Teksten: `proefTitel`, `proefTekst` in `teksten.js`.
+- Feedback: regel onderaan het hoofdscherm, "Laat het weten aan Jeroen via Teams" (`feedbackRegel`). De app verstuurt zelf niets.
+- Let op: de opstartmelding zegt "niet geschikt om extern te delen", terwijl de VASTE AFSPRAAK in Privacy en veilig delen delen buiten Fonkelzorg toestaat. Bij het opheffen van de proefstatus de melding weghalen; de afspraak is niet gewijzigd.
+
 **Delen**
 - Na een tik op Delen verschijnt altijd eerst de privacywaarschuwing "Let op bij delen" met "Wil je doorgaan met delen?" (**Nee** / **Ja, delen**). Alleen bij Ja opent `navigator.share` met de code als tekst. Zonder deelmenu wordt de code naar het klembord gekopieerd.
 - De afspraken staan in de uitklapper "Privacy en veilig delen": alleen via Outlook of Teams; buiten Fonkelzorg alleen als het past bij het zorgproces; nooit samen met naam, geboortedatum of BSN; fouten melden bij de praktijkhouder (zonder contactgegevens).
 
 **Hoofdscherm (1.3.1)**
-- Volgorde: header met logo en appnaam, codevak, knop **Code scannen**, status, uitklappers Handmatige invoer, Instructie gebruik, Scan tips, Privacy en veilig delen, versie. Uitklappers standaard ingeklapt.
+- Volgorde: (opstartmelding proefversie,) header met logo en appnaam, codevak, knop **Code scannen**, status, uitklappers Handmatige invoer, Instructie gebruik, Scan tips, Privacy en veilig delen, feedbackregel, versie. Uitklappers standaard ingeklapt.
 - Camerascherm (vanaf 1.5.0): tabbladen **Barcode** (standaard bij elke start) en **ZD-code lezen** bovenaan. In ZD-code lezen staat een vaste gele lijn in het kader en de brede knop **Lees code** direct onder het kader.
 - Het codevak is leeg en gevuld even hoog: `.codearea` stapelt het resultaatpaneel (met de klasse `ghost` onzichtbaar gevuld met `ZD000000000`) en het lege vak. Zo blijft de knop op een vaste plek.
 - Het lege vak toont een vervaagd **willekeurig** streeppatroon. Dat mag nooit een echte, scanbare barcode worden.
@@ -85,7 +90,7 @@ Het nagebootste verwijsscherm op `testpagina.html` gebruikt bewust een systeemle
 ## Nieuwe versie uitbrengen
 
 Bij elke wijziging die op de telefoons moet landen:
-1. Verhoog `VERSION` in `sw.js` (nu `v10`; de cachenaam is `crp-doorgeefcode-v10`, in de testversie `crp-doorgeefcode-test-v10`). Zonder deze stap halen telefoons de update niet betrouwbaar op.
+1. Verhoog `VERSION` in `sw.js` (nu `v11`; de cachenaam is `crp-doorgeefcode-v11`, in de testversie `crp-doorgeefcode-test-v11`). Zonder deze stap halen telefoons de update niet betrouwbaar op.
 2. Pas het versienummer aan in `data-var-versie` van `.version` in `index.html` en van de footer in `installeren.html`.
 3. Voeg een regel toe aan de versietabel in `LEESMIJ.md`.
 4. Nieuwe bestanden die offline nodig zijn, zet je in `FILES` in `sw.js`. Uitzondering: `lib/tesseract/` wordt niet vooraf opgehaald maar bij het eerste gebruik bewaard (`LAZY_DIR`).

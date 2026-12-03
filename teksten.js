@@ -31,6 +31,11 @@ window.TEKSTEN = {
     leegVakLabel:     "Nog geen code gescand",         // voorgelezen door de schermlezer
     knopScannen:      "Code scannen",
     versieRegel:      "Versie {versie} · werkt offline",
+    feedbackRegel:    "Feedback of een probleem? Laat het weten aan Jeroen via Teams.",
+
+    // ---------- Opstartmelding (proefversie) ----------
+    proefTitel:       "Let op: proefversie",
+    proefTekst:       "Niet geschikt om extern te delen.",
 
     // ---------- Uitklapper Handmatige invoer ----------
     handmatigTitel:   "Handmatige invoer",

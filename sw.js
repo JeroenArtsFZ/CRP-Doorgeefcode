@@ -3,7 +3,7 @@
 // De testversie (submap /test/) heeft een eigen cachenaam, zodat app en testversie elkaars opslag niet wissen.
 const IS_TEST = /\/test\/$/.test(new URL(self.registration.scope).pathname);
 const PREFIX = IS_TEST ? "crp-doorgeefcode-test-" : "crp-doorgeefcode-";
-const VERSION = PREFIX + "v10";
+const VERSION = PREFIX + "v11";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "teksten.js", "vertalen.js",
   "lib/JsBarcode.all.min.js", "lib/zxing.min.js",

@@ -101,6 +101,7 @@ details a{color:var(--primary-700);font-weight:600}
 .hint{font-size:.875rem;color:var(--ink-3);margin:8px 0 0}
 .hint:empty{display:none}
 .version{text-align:center;font-size:.8rem;color:var(--ink-3);margin:0}
+.feedback{text-align:center;font-size:.875rem;color:var(--ink-2);margin:8px 0 0}
 
 /* camerascherm */
 #scanner{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
@@ -141,7 +142,7 @@ details a{color:var(--primary-700);font-weight:600}
 .result-actions .btn{min-height:52px;font-size:1rem}
 
 /* vensters: formaatwaarschuwing, delen, controlestap */
-#warn,#shareWarn,#ocrCheck{position:fixed;inset:0;z-index:60;background:rgba(28,43,44,.55);display:flex;align-items:center;justify-content:center;
+#warn,#shareWarn,#ocrCheck,#pilotWarn{position:fixed;inset:0;z-index:60;background:rgba(28,43,44,.55);display:flex;align-items:center;justify-content:center;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .warn-card{background:var(--surface);width:100%;max-width:420px;border-radius:var(--r-lg);box-shadow:var(--shadow-pop);border-top:4px solid var(--attentie-ic);padding:24px;display:flex;flex-direction:column;gap:12px}
 .warn-card h2{font-size:16px;font-weight:700;letter-spacing:-0.015em;margin:0;color:var(--attentie-ink)}
@@ -296,6 +297,7 @@ details a{color:var(--primary-700);font-weight:600}
   </details>
   </div>
 
+  <p class="feedback" data-t="feedbackRegel"></p>
   <p class="version" data-t="versieRegel" data-var-versie="1.5.0"></p>
 </main>
 
@@ -351,6 +353,14 @@ details a{color:var(--primary-700);font-weight:600}
       <button class="btn secondary" type="button" id="checkRetry" data-t="knopOpnieuw"></button>
       <button class="btn" type="button" id="checkOk" data-t="knopBevestig"></button>
     </div>
+  </div>
+</div>
+
+<div id="pilotWarn" role="alertdialog" aria-modal="true" aria-labelledby="pilotTitle" aria-describedby="pilotText">
+  <div class="warn-card">
+    <h2 id="pilotTitle" data-t="proefTitel"></h2>
+    <p id="pilotText" data-t="proefTekst"></p>
+    <button class="btn" type="button" id="pilotOk" data-t="knopBegrepen"></button>
   </div>
 </div>
 
@@ -945,6 +955,11 @@ details a{color:var(--primary-700);font-weight:600}
     });
   }
 
+  /* ---------- opstartmelding proefversie ---------- */
+  // Bij elke start van de app; er wordt niets onthouden (geen extra opslag op de telefoon).
+  $("pilotOk").addEventListener("click",function(){ $("pilotWarn").hidden=true; $("scanBtn").focus() });
+  $("pilotOk").focus();
+
   /* ---------- knoppen ---------- */
   $("scanBtn").addEventListener("click",startScanner);
   $("cancelScan").addEventListener("click",stopScanner);
@@ -979,6 +994,7 @@ details a{color:var(--primary-700);font-weight:600}
   $("clearBtn").addEventListener("click",clearCode);
   document.addEventListener("keydown",function(e){
     if(e.key!=="Escape") return;
+    if(!$("pilotWarn").hidden){ $("pilotOk").click(); return }
     if(!$("shareWarn").hidden){ closeShareWarn(); return }
     if(!$("ocrCheck").hidden){ $("checkRetry").click(); return }
     if(!$("warn").hidden){ $("warnRetry").click(); return }

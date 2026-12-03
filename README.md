@@ -1,4 +1,4 @@
-# ZD code scanner, offline app (PWA) – versie 1.5.0 (prototype)
+# ZD code scanner, offline app (PWA) – versie 1.5.0 (proefversie)
 
 ## Inhoud
 
@@ -29,7 +29,8 @@ Open de app daarna één keer vanaf het beginscherm. Vanaf dat moment werkt hij 
 
 - Op een iPhone kan iOS bij elke start van de app opnieuw om cameratoestemming vragen. Dat is een beperking van Apple.
 - Start de camera niet, dan biedt de app een gewone foto aan als reserve.
-- **ZD-code lezen (prototype):** tabblad in het camerascherm. Zet de ZD-code op de gele lijn en tik op **Lees code**. De app neemt maximaal 3 beelden en accepteert een code pas als 2 lezingen gelijk zijn. Daarna volgt altijd de controlestap (uitsnede en gelezen code naast elkaar, aanpassen kan, dan **Bevestig**). Alleen het kader wordt gelezen; van de tekst wordt alleen de ZD-code bewaard, beelden en overige tekst verdwijnen meteen. De tekstherkenning (ongeveer 1,5 MB gecomprimeerd) laadt pas bij het eerste gebruik van het tabblad en werkt daarna offline.
+- **Proefversie (1.5.0):** bij elke start toont de app de melding "Let op: proefversie" met **Begrepen**. Onderaan staat waar feedback naartoe kan (Jeroen, via Teams).
+- **ZD-code lezen:** tabblad in het camerascherm. Zet de ZD-code op de gele lijn en tik op **Lees code**. De app neemt maximaal 3 beelden en accepteert een code pas als 2 lezingen gelijk zijn. Daarna volgt altijd de controlestap (uitsnede en gelezen code naast elkaar, aanpassen kan, dan **Bevestig**). Alleen het kader wordt gelezen; van de tekst wordt alleen de ZD-code bewaard, beelden en overige tekst verdwijnen meteen. De tekstherkenning (ongeveer 1,5 MB gecomprimeerd) laadt pas bij het eerste gebruik van het tabblad en werkt daarna offline.
 - **Handmatige invoer:** ZD staat vast, je typt alleen de 9 cijfers. Een geplakte complete code (ook met punt) wordt opgeschoond.
 - **Lamp:** de lampknop verschijnt alleen op toestellen die het ondersteunen (Android met Chrome, iPhone vanaf ongeveer iOS 17.5). De keuze wordt onthouden.
 - **Belichting:** waar het toestel het ondersteunt, meet de camera licht en scherpte op het gele kader.
@@ -60,4 +61,4 @@ Deel met collega's het adres van `installeren.html`, bijvoorbeeld `https://jeroe
 | 1.3.1 | Rustiger hoofdscherm: knop Code scannen onder het codevak op een vaste plek, vervaagde voorbeeldbarcode als leeg vak, uitleg naar uitklapper Instructie gebruik, uitklappers hernoemd |
 | 1.4.0 | Nieuwe naam ZD code scanner en "het apparaat" in plaats van "het CRP-apparaat". Beter scannen op iPhone. Alle teksten staan in `teksten.js`, voorbereid op meer talen |
 | 1.4.1 | iPhone: instructie "camera één keer toestaan" op de installatiepagina en als laatste stap in het installatievenster, plus een tip onder Scan tips (alleen op iPhone) |
-| 1.5.0 (prototype, testversie) | Camerascherm met tabbladen **Barcode** en **ZD-code lezen**: de ZD-code als tekst lezen (Tesseract.js, op de telefoon), met verplichte controlestap. Handmatige invoer met vaste ZD en alleen 9 cijfers. Alle schermen en de installatiepagina in de huisstijl voor apps (Gloeicentrum): merkbalk, header met logo, alleen Montserrat; grote duimknoppen als bewuste afwijking. Testpagina met fictieve codes en testlog (alleen in /test/) |
+| 1.5.0 (proefversie) | Camerascherm met tabbladen **Barcode** en **ZD-code lezen**: de ZD-code als tekst lezen (Tesseract.js, op de telefoon), met verplichte controlestap. Handmatige invoer met vaste ZD en alleen 9 cijfers. Alle schermen en de installatiepagina in de huisstijl voor apps (Gloeicentrum): merkbalk, header met logo, alleen Montserrat; grote duimknoppen als bewuste afwijking. Testpagina met fictieve codes en testlog (alleen in /test/) |
