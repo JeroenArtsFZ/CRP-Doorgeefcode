@@ -6,7 +6,7 @@
 <title>ZD code scanner installeren</title>
 <meta name="description" content="Scan de ZorgDomein-barcode met je telefoon en houd hem onder de scanner van het apparaat. Installeer de app in één tik.">
 <meta name="theme-color" content="#ffffff">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="only light">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -22,7 +22,7 @@
    (keuze Jeroen, 3-12-2026, de stijlgids heeft geen regels voor mobiele UI). */
 /* Layout: merkbalk en witte header; daaronder een kolom met installatieactie en voorbeeldtelefoon naast elkaar op brede schermen, dan stappen, privacy en hulp per toestel */
 :root{
-  color-scheme:light;
+  color-scheme:only light;
   --primary-900:#1d4649; --primary-800:#275f63; --primary-700:#337d82; --primary-500:#46a6ac; --primary-300:#89c8cc; --primary-100:#e3f1f2;
   --secondary-700:#e4c800; --secondary-100:#fcf8d9;
   --success-700:#48aa85; --success-800:#29614c; --success-100:#e4f2ec;
@@ -137,6 +137,14 @@ footer svg{height:20px;width:auto;display:block}
   .steps,.devices{grid-template-columns:1fr}
   .facts{grid-template-columns:1fr}
 }
+/* iPhone-handleiding (iphonehulp.js) */
+#iphoneHulpInhoud h3{font-size:15px;margin:16px 0 8px}
+#iphoneHulpInhoud p{margin:8px 0}
+.hulp ol{display:flex;flex-direction:column;gap:16px}
+.hulp figure{margin:8px 0 0}
+.hulp figure svg{display:block;width:100%;max-width:320px;height:auto}
+.hulp .ico{width:1.1em;height:1.1em;vertical-align:-0.2em}
+.hulp .noot{font-size:.875rem;color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -281,17 +289,9 @@ footer svg{height:20px;width:auto;display:block}
           <div class="qr" id="qr" role="img" data-t-attr="aria-label:qrLabel"></div>
         </div>
       </div>
-      <div class="device" id="iphone-camera">
-        <h3 data-t="iphoneCameraTitel"></h3>
-        <p class="hint" data-t="iphoneCameraIntro"></p>
-        <ol>
-          <li data-t="iphoneCamera1"></li>
-          <li data-t="iphoneCamera2"></li>
-          <li data-t="iphoneCamera3"></li>
-          <li data-t="iphoneCamera4"></li>
-          <li data-t="iphoneCamera5"></li>
-        </ol>
-        <p class="hint" data-t="iphoneCameraNotitie"></p>
+      <div class="device hulp" id="iphone-camera">
+        <h3 data-t="iphoneHulpTitel"></h3>
+        <div id="iphoneHulpInhoud"></div>
       </div>
     </div>
   </section>
@@ -299,7 +299,7 @@ footer svg{height:20px;width:auto;display:block}
 
 <footer>
   <div class="wrap">
-    <span data-t="voetVersie" data-var-versie="1.5.0"></span>
+    <span data-t="voetVersie" data-var-versie="1.6.0"></span>
     <svg width="224" height="50" viewBox="0 0 224 50" fill="none" role="img" aria-label="Fonkelzorg" xmlns="http://www.w3.org/2000/svg">
 <path d="M14.4362 49.9999H43.2992L14.4362 33.3333V49.9999Z" fill="#48AA85"/>
 <path d="M0 24.9978L14.4361 50.0001V16.6667L0 24.9978Z" fill="#A2D0AA"/>
@@ -334,6 +334,7 @@ footer svg{height:20px;width:auto;display:block}
 <script src="lib/qrcode.js"></script>
 <script src="teksten.js"></script>
 <script src="vertalen.js"></script>
+<script src="iphonehulp.js"></script>
 <script>
 (function(){
   // zonder teksten kan de pagina niet werken: liever een duidelijke melding dan een lege pagina
@@ -355,6 +356,7 @@ footer svg{height:20px;width:auto;display:block}
   var ICON_SHARE='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="'+html("deelknopLabel")+'"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
   var ICOON={deelknop:ICON_SHARE};
   T.vertaal(ICOON);
+  if(window.IphoneHulp) IphoneHulp.toon($("iphoneHulpInhoud"));
 
   /* voorbeeld-barcode en QR-code */
   try{ JsBarcode("#demoBarcode",t("voorbeeldCode"),{format:"CODE128",displayValue:false,margin:0,width:2,height:56,background:"#ffffff"}) }catch(e){}

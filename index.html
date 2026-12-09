@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ZD code scanner</title>
 <meta name="theme-color" content="#ffffff">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="only light">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -23,7 +23,7 @@
    omdat de stijlgids geen regels voor mobiele UI heeft (keuze Jeroen, 3-12-2026). */
 /* Layout: merkbalk en witte header bovenaan, daaronder een smalle kolom voor de telefoon; het live camerabeeld met kader opent schermvullend */
 :root{
-  color-scheme:light;
+  color-scheme:only light;
   --primary-900:#1d4649; --primary-800:#275f63; --primary-700:#337d82; --primary-600:#3b8e94;
   --primary-500:#46a6ac; --primary-300:#89c8cc; --primary-100:#e3f1f2;
   --secondary-900:#665900; --secondary-800:#8a7900; --secondary-700:#e4c800; --secondary-100:#fcf8d9;
@@ -80,9 +80,10 @@ h1{margin:0;line-height:1.25}
 .panel{background:var(--surface);border:1px solid var(--primary-300);border-radius:var(--r-md);box-shadow:var(--shadow-card);padding:16px;display:flex;flex-direction:column;gap:12px}
 .label{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:700}
 .code-box{background:#ffffff;border-radius:var(--r-sm);padding:16px 8px;display:flex;justify-content:center}
-.code-box svg{width:100%;height:auto;max-height:42vh}
+.code-box img{display:block;width:100%;height:auto}
 .code-text{font:700 1.5rem var(--font);letter-spacing:.04em;text-align:center;word-break:break-all;font-variant-numeric:tabular-nums}
 .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.875rem;color:var(--ink-3)}
+@media (max-width:400px){.meta{gap:8px;font-size:.8125rem}}
 .meta strong{color:var(--primary-700)}
 
 details{color:var(--ink-2);font-size:.95rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-card);padding:12px 16px}
@@ -167,8 +168,29 @@ details a{color:var(--primary-700);font-weight:600}
 .codearea>*{grid-area:1/1;min-width:0}
 .ghost{visibility:hidden}
 .placeholder{border-color:var(--line);justify-content:center}
-.placeholder .code-box svg{fill:#9fb0b3;opacity:.45;filter:blur(1.2px) grayscale(1);height:120px}
+.placeholder .code-box svg{width:100%;height:clamp(64px,14vh,120px);fill:#9fb0b3;opacity:.45;filter:blur(1.2px) grayscale(1)}
 .sections{display:flex;flex-direction:column;gap:12px}
+
+/* scherm Meer informatie: schermvullend, zoals het camerascherm */
+#meerInfo{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px)}
+#meerInfo .fz-header{flex:none}
+#meerInfo .terug{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 8px 0 0;border:0;background:none;color:var(--primary-700);font:600 1rem var(--font);cursor:pointer}
+#meerInfo .terug svg{width:24px;height:24px}
+#meerInfo .terug:focus-visible{outline:2px solid var(--primary-500);outline-offset:2px}
+#meerInfo h2{margin:0;font-size:16px;font-weight:600;color:var(--ink-2);letter-spacing:-0.015em}
+#meerInfo .inhoud{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#meerInfo main{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+
+/* iPhone-handleiding (iphonehulp.js) */
+.hulp h3{font-size:15px;font-weight:700;color:var(--ink);margin:8px 0 4px}
+.hulp h3:first-child{margin-top:0}
+.hulp p{margin:0 0 8px}
+.hulp ol{gap:16px!important}
+.hulp figure{margin:8px 0 0}
+.hulp figure svg{display:block;width:100%;max-width:320px;height:auto}
+.hulp .ico{width:1.1em;height:1.1em;vertical-align:-0.2em}
+.hulp .noot{font-size:.875rem;color:var(--ink-3);margin-top:12px}
 
 /* alleen in de testversie */
 .testbar{background:var(--attentie-bg);border:1px solid var(--attentie-rand-sterk);border-radius:var(--r-md);padding:12px 16px;font-size:.9rem;color:var(--attentie-ink);display:flex;flex-direction:column;gap:8px}
@@ -220,7 +242,7 @@ details a{color:var(--primary-700);font-weight:600}
   <section id="result" class="ghost" aria-hidden="true">
     <div class="panel">
       <div class="label" data-t="houdOnderScanner"></div>
-      <div class="code-box"><svg id="barcode" role="img" data-t-attr="aria-label:barcodeLabel"></svg></div>
+      <div class="code-box"><img id="barcode" alt="" data-t-attr="alt:barcodeLabel"></div>
       <div class="code-text" id="codeText"></div>
       <div class="meta"><span data-t="gelezenOm"></span><span id="expires"></span></div>
       <div class="result-actions">
@@ -258,7 +280,29 @@ details a{color:var(--primary-700);font-weight:600}
     </form>
     <p class="hint" id="manualHint" aria-live="polite"></p>
   </details>
+  </div>
 
+  <button class="btn secondary" type="button" id="meerInfoBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+    <span data-t="knopMeerInfo"></span>
+  </button>
+</main>
+
+<div id="meerInfo" hidden role="dialog" aria-modal="true" aria-labelledby="meerInfoTitel">
+  <div class="fz-merkbalk" aria-hidden="true"></div>
+  <div class="fz-header">
+    <div class="inner">
+      <button class="terug" type="button" id="meerInfoTerug">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span data-t="knopTerug"></span>
+      </button>
+      <span class="sep" aria-hidden="true"></span>
+      <h2 id="meerInfoTitel" data-t="meerInfoTitel"></h2>
+    </div>
+  </div>
+  <div class="inhoud">
+    <main>
+      <div class="sections">
   <details>
     <summary data-t="instructieTitel"></summary>
     <ol>
@@ -283,6 +327,11 @@ details a{color:var(--primary-700);font-weight:600}
     </ol>
   </details>
 
+  <details id="iphoneHulp">
+    <summary data-t="iphoneHulpTitel"></summary>
+    <div class="hulp" id="iphoneHulpInhoud"></div>
+  </details>
+
   <details class="privacy">
     <summary data-t="privacyTitel"></summary>
     <ul>
@@ -295,11 +344,12 @@ details a{color:var(--primary-700);font-weight:600}
       <li data-t="privacy7"></li>
     </ul>
   </details>
+      </div>
+      <p class="feedback" data-t="feedbackRegel"></p>
+      <p class="version" data-t="versieRegel" data-var-versie="1.6.0"></p>
+    </main>
   </div>
-
-  <p class="feedback" data-t="feedbackRegel"></p>
-  <p class="version" data-t="versieRegel" data-var-versie="1.5.0"></p>
-</main>
+</div>
 
 <div id="scanner" hidden role="dialog" aria-modal="true" data-t-attr="aria-label:scannerLabel">
   <video id="video" playsinline muted autoplay></video>
@@ -381,6 +431,7 @@ details a{color:var(--primary-700);font-weight:600}
 <script src="lib/zxing.min.js"></script>
 <script src="teksten.js"></script>
 <script src="vertalen.js"></script>
+<script src="iphonehulp.js"></script>
 <script>
 (function(){
   // zonder teksten kan de app niet werken: liever een duidelijke melding dan een leeg scherm
@@ -389,11 +440,11 @@ details a{color:var(--primary-700);font-weight:600}
     return;
   }
   var t=T.t;
-  T.vertaal({tijd:'<strong id="time"></strong>',
-    installatiepagina:'<a href="installeren.html#iphone-camera" target="_blank" rel="noopener">'+T.html("linkInstallatiepagina")+'</a>'});
+  T.vertaal({tijd:'<strong id="time"></strong>'});
   // iPhone vraagt bij elke scan om de camera, tenzij de camera in Safari op "Sta toe" staat: alleen daar de tip tonen
   var isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   document.getElementById("tipIphone").hidden=!isIOS;
+  if(window.IphoneHulp) IphoneHulp.toon(document.getElementById("iphoneHulpInhoud"));
 
   var EXPIRE_MIN = 10;          // code verdwijnt automatisch, tegen verwisseling met de volgende patiënt
   var SCAN_INTERVAL = 140;      // ms tussen twee pogingen
@@ -424,8 +475,18 @@ details a{color:var(--primary-700);font-weight:600}
   /* ---------- tonen en wissen ---------- */
   // Onzichtbare opvulling met een code van dezelfde lengte als een verwijscode, zodat het vak
   // leeg en gevuld even hoog is en de knop Code scannen op een vaste plek blijft. Niet zichtbaar, dus niet scanbaar.
+  // De barcode is een afbeelding en geen SVG: een geforceerde donkere modus van de browser kleurt
+  // vlakken en SVG om, maar laat afbeeldingen meestal staan. Zwart op wit blijft zo leesbaar voor de scanner.
+  // Op een lage telefoon is de barcode minder hoog, zodat het startscherm op één scherm past;
+  // de breedte van de streepjes blijft gelijk, die bepaalt of de scanner hem leest.
+  function drawBarcode(code){
+    var c=document.createElement("canvas");
+    JsBarcode(c, code, {format:"CODE128", displayValue:false, margin:24, width:6,
+      height:window.innerHeight<760?150:220, background:"#ffffff", lineColor:"#000000"});
+    $("barcode").src=c.toDataURL("image/png");
+  }
   function renderGhost(){
-    try{ JsBarcode("#barcode","ZD000000000",{format:"CODE128",displayValue:false,margin:12,width:3,height:120,background:"#ffffff",lineColor:"#000000"}) }catch(e){}
+    try{ drawBarcode("ZD000000000") }catch(e){}
     $("codeText").textContent="ZD000000000"; $("time").textContent="00:00"; $("expires").textContent=t("wordtGewist",{min:EXPIRE_MIN});
     $("result").classList.add("ghost"); $("result").setAttribute("aria-hidden","true");
   }
@@ -433,7 +494,7 @@ details a{color:var(--primary-700);font-weight:600}
   function show(code){
     code=String(code).trim();
     try{
-      JsBarcode("#barcode", code, {format:"CODE128", displayValue:false, margin:12, width:3, height:120, background:"#ffffff", lineColor:"#000000"});
+      drawBarcode(code);
     }catch(e){setStatus(t("meldingNietTonen"),true);return}
     currentCode=code;
     $("codeText").textContent=code;
@@ -960,6 +1021,24 @@ details a{color:var(--primary-700);font-weight:600}
   $("pilotOk").addEventListener("click",function(){ $("pilotWarn").hidden=true; $("scanBtn").focus() });
   $("pilotOk").focus();
 
+  /* ---------- scherm Meer informatie ---------- */
+  // Een stap in de geschiedenis, zodat de terugknop van Android het scherm sluit in plaats van de app.
+  function openMeerInfo(){
+    $("meerInfo").hidden=false; $("meerInfo").querySelector(".inhoud").scrollTop=0;
+    try{ history.pushState({meerInfo:true},"") }catch(e){}
+    $("meerInfoTerug").focus();
+  }
+  function sluitMeerInfo(){
+    if($("meerInfo").hidden) return;
+    if(history.state&&history.state.meerInfo){ history.back(); return }
+    $("meerInfo").hidden=true; $("meerInfoBtn").focus();
+  }
+  window.addEventListener("popstate",function(){
+    if(!$("meerInfo").hidden){ $("meerInfo").hidden=true; $("meerInfoBtn").focus() }
+  });
+  $("meerInfoBtn").addEventListener("click",openMeerInfo);
+  $("meerInfoTerug").addEventListener("click",sluitMeerInfo);
+
   /* ---------- knoppen ---------- */
   $("scanBtn").addEventListener("click",startScanner);
   $("cancelScan").addEventListener("click",stopScanner);
@@ -998,6 +1077,7 @@ details a{color:var(--primary-700);font-weight:600}
     if(!$("shareWarn").hidden){ closeShareWarn(); return }
     if(!$("ocrCheck").hidden){ $("checkRetry").click(); return }
     if(!$("warn").hidden){ $("warnRetry").click(); return }
+    if(!$("meerInfo").hidden){ sluitMeerInfo(); return }
     if(scanning) stopScanner();
   });
   document.addEventListener("visibilitychange",function(){
