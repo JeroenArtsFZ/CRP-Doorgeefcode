@@ -137,14 +137,15 @@ window.TEKSTEN = {
     knopOpnieuw:      "Opnieuw",
     knopTochGebruiken: "Toch gebruiken",
 
-    // ---------- Meldingen onder de knop Code scannen ----------
+    // ---------- Meldingen over het codevak ----------
     meldingVulCodeIn:     "Vul eerst een code in.",
     meldingGewist:        "Code gewist.",                  // alleen voor de schermlezer, niet zichtbaar
     meldingNietTonen:     "Deze code kan niet als Code 128 worden getoond. Controleer de invoer.",
     meldingKopierenMislukt: "Kopiëren lukte niet automatisch. De code is geselecteerd, kopieer hem met lang drukken.",
     meldingCameraGeenToestemming: "De app mag de camera niet gebruiken. Geef toestemming in de instellingen, of gebruik handmatige invoer.",
     meldingCameraStartNiet: "De camera kon niet starten. Probeer het opnieuw of gebruik handmatige invoer.",
-    knopGewoneFoto:       "Gewone foto maken in plaats van live scannen",
+    knopFoto:             "Gewone foto",
+    knopSluiten:          "Sluiten",
     meldingBarcodeLezen:  "Barcode lezen…",
     meldingGeenBarcode:   "Geen barcode gevonden. Zoom de pagina op de computer verder in en maak de foto recht van voren.",
     meldingNieuweFoto:    "Maak een nieuwe foto of scan opnieuw.",

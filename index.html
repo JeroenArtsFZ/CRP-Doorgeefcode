@@ -72,10 +72,23 @@ h1{margin:0;line-height:1.25}
 .btn svg{width:24px;height:24px}
 .linkbtn{background:none;border:0;padding:4px 0;color:var(--primary-700);font:600 .95rem var(--font);cursor:pointer;align-self:center;text-align:center}
 
-.status{min-height:1.5em;color:var(--ink-2)}
-.status:empty{display:none}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.status.err{color:var(--danger-700);background:var(--danger-100);padding:8px 12px;border-radius:var(--r-sm)}
+/* melding over het codevak: fouten, voortgang en aanwijzingen, zonder dat de knoppen eronder verschuiven */
+.melding{grid-area:1/1;z-index:1;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--danger-600);border-radius:var(--r-md);
+  box-shadow:var(--shadow-pop);padding:16px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.melding.bezig{border-top-color:var(--primary-700)}
+.melding.tip{border-top-color:var(--attentie-ic)}
+.melding-kop{display:flex;gap:12px;align-items:flex-start}
+.melding-ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--danger-100);color:var(--danger-700)}
+.melding.bezig .melding-ic{background:var(--primary-100);color:var(--primary-700)}
+.melding.tip .melding-ic{background:var(--attentie-bg);color:var(--attentie-ink)}
+.melding-ic svg{width:18px;height:18px}
+.melding p{margin:0;color:var(--ink);font-weight:500}
+.melding-acties{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.melding-acties .btn{min-height:52px;font-size:1rem}
+.melding-acties .btn:only-child{grid-column:1/-1}
+.melding-code{font:700 1.3rem var(--font);letter-spacing:.04em;font-variant-numeric:tabular-nums;text-align:center;width:100%;height:52px;border:1.5px solid var(--primary-500);border-radius:8px;color:var(--ink);background:var(--surface)}
+@media (prefers-reduced-motion:no-preference){.melding.bezig .melding-ic svg{animation:draai 1s linear infinite}@keyframes draai{to{transform:rotate(360deg)}}}
 
 /* kaarten */
 .panel{background:var(--surface);border:1px solid var(--primary-300);border-radius:var(--r-md);box-shadow:var(--shadow-card);padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -256,6 +269,12 @@ details a{color:var(--primary-700);font-weight:600}
     </div>
   </section>
 
+  <div class="melding" id="melding" hidden>
+    <div class="melding-kop"><span class="melding-ic" id="meldingIc" aria-hidden="true"></span><p id="meldingTekst"></p></div>
+    <input class="melding-code" id="meldingCode" readonly hidden>
+    <div class="melding-acties" id="meldingActies"></div>
+  </div>
+
   <div class="panel placeholder" id="empty" data-t-attr="aria-label:leegVakLabel">
     <div class="code-box"><svg viewBox="0 0 306 80" preserveAspectRatio="none" aria-hidden="true"><rect x="6" y="0" width="3" height="80"/><rect x="12" y="0" width="4" height="80"/><rect x="18" y="0" width="2" height="80"/><rect x="25" y="0" width="2" height="80"/><rect x="30" y="0" width="6" height="80"/><rect x="38" y="0" width="6" height="80"/><rect x="47" y="0" width="2" height="80"/><rect x="51" y="0" width="4" height="80"/><rect x="59" y="0" width="2" height="80"/><rect x="64" y="0" width="2" height="80"/><rect x="71" y="0" width="4" height="80"/><rect x="77" y="0" width="6" height="80"/><rect x="85" y="0" width="2" height="80"/><rect x="92" y="0" width="2" height="80"/><rect x="99" y="0" width="6" height="80"/><rect x="109" y="0" width="2" height="80"/><rect x="114" y="0" width="2" height="80"/><rect x="121" y="0" width="2" height="80"/><rect x="126" y="0" width="4" height="80"/><rect x="133" y="0" width="6" height="80"/><rect x="141" y="0" width="6" height="80"/><rect x="150" y="0" width="6" height="80"/><rect x="159" y="0" width="2" height="80"/><rect x="166" y="0" width="6" height="80"/><rect x="175" y="0" width="3" height="80"/><rect x="180" y="0" width="6" height="80"/><rect x="188" y="0" width="6" height="80"/><rect x="196" y="0" width="6" height="80"/><rect x="205" y="0" width="4" height="80"/><rect x="214" y="0" width="4" height="80"/><rect x="221" y="0" width="4" height="80"/><rect x="230" y="0" width="4" height="80"/><rect x="237" y="0" width="3" height="80"/><rect x="243" y="0" width="2" height="80"/><rect x="248" y="0" width="2" height="80"/><rect x="255" y="0" width="3" height="80"/><rect x="263" y="0" width="4" height="80"/><rect x="270" y="0" width="4" height="80"/><rect x="277" y="0" width="6" height="80"/><rect x="285" y="0" width="2" height="80"/><rect x="292" y="0" width="4" height="80"/></svg></div>
   </div>
@@ -267,7 +286,6 @@ details a{color:var(--primary-700);font-weight:600}
   </button>
   <input type="file" id="photo" accept="image/*" capture="environment" hidden>
 
-  <div class="status" id="status" role="status" aria-live="polite"></div>
   <div class="sr-only" id="srMelding" role="status" aria-live="polite"></div>
 
   <div class="sections">
@@ -460,7 +478,7 @@ details a{color:var(--primary-700);font-weight:600}
   // Testversie (submap /test/): testbalk en testlog. In de echte app staat dit uit.
   var TEST_MODE = /\/test\//.test(location.pathname);
   var $ = function(id){return document.getElementById(id)};
-  var statusEl=$("status"), timer=null, wakeLock=null;
+  var timer=null, wakeLock=null;
   var mode="barcode";           // stand van het camerascherm: "barcode" of "ocr" (ZD-code lezen); alleen in het geheugen
   var stream=null, track=null, scanning=false, paused=false, loopTimer=null, lastRead=null, readCount=0;
   var ignoredCode=null, ignoreUntil=0, torchOn=false, currentCode="";
@@ -471,7 +489,29 @@ details a{color:var(--primary-700);font-weight:600}
   setTimeout(function(){ renderGhost() },0);
   function store(k,v){ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v) }catch(e){} }
   function load(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
-  function setStatus(msg, err){statusEl.textContent=msg||"";statusEl.className="status"+(err?" err":"")}
+  /* Melding over het codevak, zodat de knoppen eronder niet verschuiven.
+     soort: "fout", "bezig" of "tip"; acties: [{t:sleutel, fn:functie, primair:true}].
+     Een fout of tip krijgt altijd ook Sluiten; "bezig" heeft geen knoppen. */
+  var IC={fout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17v.5"/></svg>',
+    tip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 11v6M12 7v.5"/></svg>',
+    bezig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4a8 8 0 1 1-8 8"/></svg>'};
+  function melding(soort, sleutel, acties, code){
+    var m=$("melding");
+    m.className="melding "+soort; m.setAttribute("role", soort==="fout"?"alert":"status");
+    $("meldingIc").innerHTML=IC[soort]; $("meldingTekst").textContent=t(sleutel);
+    $("meldingCode").hidden=!code; if(code) $("meldingCode").value=code;
+    var rij=$("meldingActies"); rij.innerHTML="";
+    var lijst=(acties||[]).slice(); if(soort!=="bezig") lijst.push({t:"knopSluiten", fn:sluitMelding});
+    lijst.forEach(function(a){
+      var b=document.createElement("button"); b.type="button"; b.className="btn"+(a.primair?"":" secondary");
+      b.textContent=t(a.t); b.addEventListener("click", a.fn); rij.appendChild(b);
+    });
+    rij.hidden=!lijst.length; m.hidden=false;
+    if(code){ $("meldingCode").focus(); $("meldingCode").select() }
+    else if(rij.firstChild) rij.firstChild.focus();
+  }
+  function sluitMelding(){ var open=!$("melding").hidden; $("melding").hidden=true; if(open) $("scanBtn").focus() }
+  var FOTO={t:"knopFoto", fn:function(){ sluitMelding(); openPhotoPicker() }, primair:true};
   function isValid(code){ return CODE_FORMAT.test(code) }
 
   /* ---------- tonen en wissen ---------- */
@@ -497,13 +537,13 @@ details a{color:var(--primary-700);font-weight:600}
     code=String(code).trim();
     try{
       drawBarcode(code);
-    }catch(e){setStatus(t("meldingNietTonen"),true);return}
+    }catch(e){melding("fout","meldingNietTonen");return}
     currentCode=code;
     $("codeText").textContent=code;
     $("time").textContent=new Date().toLocaleTimeString(T.taal,{hour:"2-digit",minute:"2-digit"});
     $("expires").textContent=t("wordtGewist",{min:EXPIRE_MIN});
     $("shareLabel").textContent=t("knopDelen");
-    $("result").classList.remove("ghost");$("result").removeAttribute("aria-hidden");$("empty").hidden=true;setStatus("");
+    $("result").classList.remove("ghost");$("result").removeAttribute("aria-hidden");$("empty").hidden=true;$("melding").hidden=true;
     clearTimeout(timer);timer=setTimeout(clearCode,EXPIRE_MIN*60000);
     requestWake();
     $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -514,7 +554,7 @@ details a{color:var(--primary-700);font-weight:600}
     if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}
     // Geen zichtbare bevestiging: het lege codevak laat al zien dat de code weg is,
     // en een regel tekst zou de knoppen verschuiven. Alleen de schermlezer hoort het.
-    setStatus(""); $("srMelding").textContent=""; setTimeout(function(){ $("srMelding").textContent=t("meldingGewist") },50);
+    $("melding").hidden=true; $("srMelding").textContent=""; setTimeout(function(){ $("srMelding").textContent=t("meldingGewist") },50);
   }
   function requestWake(){
     try{ if(navigator.wakeLock){navigator.wakeLock.request("screen").then(function(l){wakeLock=l}).catch(function(){})} }catch(e){}
@@ -556,7 +596,7 @@ details a{color:var(--primary-700);font-weight:600}
     catch(e){
       var r=document.createRange(); r.selectNodeContents($("codeText"));
       var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      setStatus(t("meldingKopierenMislukt"));
+      melding("fout","meldingKopierenMislukt",[],currentCode);
     }
   });
 
@@ -695,7 +735,7 @@ details a{color:var(--primary-700);font-weight:600}
 
   async function startScanner(){
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ openPhotoPicker(); return }
-    setStatus("");
+    $("melding").hidden=true;
     $("frame").classList.remove("hit"); lastRead=null; readCount=0; paused=false; ignoredCode=null;
     $("torchBtn").hidden=true; torchOn=false;
     $("scanner").hidden=false;
@@ -706,10 +746,7 @@ details a{color:var(--primary-700);font-weight:600}
       catch(e){ if(saved){ store("crp.cameraId",null); stream=await openStream(null) } else throw e }
     }catch(e){
       $("scanner").hidden=true;
-      setStatus(e&&e.name==="NotAllowedError"
-        ? t("meldingCameraGeenToestemming")
-        : t("meldingCameraStartNiet"), true);
-      showPhotoHint();
+      melding("fout", e&&e.name==="NotAllowedError" ? "meldingCameraGeenToestemming" : "meldingCameraStartNiet", [FOTO]);
       return;
     }
     track=stream.getVideoTracks()[0];
@@ -735,12 +772,6 @@ details a{color:var(--primary-700);font-weight:600}
 
   /* ---------- reserve: gewone foto ---------- */
   function openPhotoPicker(){ $("photo").click() }
-  function showPhotoHint(){
-    if($("photoFallback")) return;
-    var b=document.createElement("button"); b.type="button"; b.className="linkbtn"; b.id="photoFallback";
-    b.textContent=t("knopGewoneFoto"); b.addEventListener("click",openPhotoPicker);
-    statusEl.after(b);
-  }
   function loadImage(file){
     return new Promise(function(res,rej){
       var url=URL.createObjectURL(file), img=new Image();
@@ -759,17 +790,17 @@ details a{color:var(--primary-700);font-weight:600}
   $("photo").addEventListener("change", async function(ev){
     var f=ev.target.files&&ev.target.files[0]; ev.target.value="";
     if(!f) return;
-    setStatus(t("meldingBarcodeLezen"));
+    melding("bezig","meldingBarcodeLezen");
     try{
       var img=await loadImage(f), code=null;
       var tries=[[1600,false],[1100,false],[2400,false],[1600,true],[800,false]];
       for(var i=0;i<tries.length&&!code;i++){ code=await decodeCanvas(canvasFor(img,tries[i][0],tries[i][1])) }
       URL.revokeObjectURL(img.src);
       if(!code) throw new Error("none");
-      setStatus("");
-      accept(code, function(){ setStatus(t("meldingNieuweFoto")) });
+      $("melding").hidden=true;
+      accept(code, function(){ melding("tip","meldingNieuweFoto",[FOTO]) });
     }catch(e){
-      setStatus(t("meldingGeenBarcode"), true);
+      melding("fout","meldingGeenBarcode",[FOTO]);
     }
   });
 
@@ -1082,6 +1113,7 @@ details a{color:var(--primary-700);font-weight:600}
     if(!$("ocrCheck").hidden){ $("checkRetry").click(); return }
     if(!$("warn").hidden){ $("warnRetry").click(); return }
     if(!$("meerInfo").hidden){ sluitMeerInfo(); return }
+    if(!$("melding").hidden&&!$("melding").classList.contains("bezig")){ sluitMelding(); return }
     if(scanning) stopScanner();
   });
   document.addEventListener("visibilitychange",function(){
