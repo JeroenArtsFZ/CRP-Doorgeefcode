@@ -32,6 +32,11 @@ window.TEKSTEN = {
     knopScannen:      "Code scannen",
     versieRegel:      "Versie {versie} · werkt offline",
     feedbackRegel:    "Feedback of een probleem? Laat het weten aan Jeroen via Teams.",
+    knopMeerInfo:     "Meer informatie",
+
+    // ---------- Scherm Meer informatie (uitleg, tips, iPhone, privacy, versie) ----------
+    meerInfoTitel:    "Meer informatie",
+    knopTerug:        "Terug",
 
     // ---------- Opstartmelding (proefversie) ----------
     proefTitel:       "Let op: proefversie",
@@ -52,7 +57,7 @@ window.TEKSTEN = {
     instructie2:      "Tik op **Code scannen** en houd de barcode in het gele kader. De app herkent hem vanzelf.",
     instructie3:      "Houd het telefoonscherm onder de scanner van het lab apparaat.",
     instructie4:      "Controleer of de code en het juiste monster bij dezelfde patiënt horen.",
-    instructie5:      "Tik op **Klaar, wissen**. (Na 10 minuten wist de code zichzelf).",
+    instructie5:      "Tik op **Wissen**. Na 10 minuten wist de code zichzelf.",
     instructie6:      "Geen barcode in beeld? Kies in het camerascherm **ZD-code lezen**, zet de ZD-code op de gele lijn en tik op **Lees code**. Controleer de gelezen code en tik op **Bevestig**.",
 
     // ---------- Uitklapper Scan tips ----------
@@ -62,8 +67,7 @@ window.TEKSTEN = {
     tip3:             "Weinig licht bij een papieren formulier? Zet de lamp aan met de lampknop.",
     tip4:             "Zet de helderheid van het telefoonscherm hoog, als het lab apparaat moeite heeft om het af te lezen.",
     tip5:             "ZD-code lezen: houd de telefoon dichtbij en recht voor het scherm, zodat de code groot en scherp in beeld is.",
-    tipIphoneCamera:  "Vraagt je iPhone bij elke scan om de camera? Volg de stappen op de {installatiepagina}.",   // alleen zichtbaar op een iPhone
-    linkInstallatiepagina: "installatiepagina",
+    tipIphoneCamera:  "Vraagt je iPhone bij elke scan om de camera? Zie **iPhone: installeren en camera** hieronder.",   // alleen zichtbaar op een iPhone
 
     // ---------- Uitklapper Privacy en veilig delen ----------
     // VASTE AFSPRAAK: alleen wijzigen na akkoord (NEN 7510 / FG)
@@ -120,7 +124,7 @@ window.TEKSTEN = {
     // VASTE AFSPRAAK: alleen wijzigen na akkoord (NEN 7510 / FG)
     delenTitel:       "Let op!",
     delenTekst:       "Deel de verwijscode alleen via **Outlook** of **Teams**, en nooit samen met naam, geboortedatum of BSN.",
-    delenMeerInfo:    "Lees meer onder **Privacy en veilig delen** op het hoofdscherm.",
+    delenMeerInfo:    "Lees meer onder **Meer informatie** › **Privacy en veilig delen**.",
     delenVraag:       "Wil je doorgaan met delen?",
     knopNee:          "Nee",
     knopJaDelen:      "Ja",
@@ -133,14 +137,16 @@ window.TEKSTEN = {
     knopOpnieuw:      "Opnieuw",
     knopTochGebruiken: "Toch gebruiken",
 
-    // ---------- Meldingen onder de knop Code scannen ----------
+    // ---------- Meldingen over het codevak ----------
     meldingVulCodeIn:     "Vul eerst een code in.",
-    meldingGewist:        "Code gewist.",
+    meldingGewist:        "Code gewist.",                  // alleen voor de schermlezer, niet zichtbaar
     meldingNietTonen:     "Deze code kan niet als Code 128 worden getoond. Controleer de invoer.",
-    meldingKopierenMislukt: "Kopiëren lukte niet automatisch. De code is geselecteerd, kopieer hem met lang drukken.",
+    meldingKopierenMislukt: "Kopiëren lukte niet automatisch. Tik op **Kopiëren**, of houd de code ingedrukt en kies Kopieer.",
     meldingCameraGeenToestemming: "De app mag de camera niet gebruiken. Geef toestemming in de instellingen, of gebruik handmatige invoer.",
     meldingCameraStartNiet: "De camera kon niet starten. Probeer het opnieuw of gebruik handmatige invoer.",
-    knopGewoneFoto:       "Gewone foto maken in plaats van live scannen",
+    knopFoto:             "Gewone foto",
+    knopSluiten:          "Sluiten",
+    knopKopieren:         "Kopiëren",
     meldingBarcodeLezen:  "Barcode lezen…",
     meldingGeenBarcode:   "Geen barcode gevonden. Zoom de pagina op de computer verder in en maak de foto recht van voren.",
     meldingNieuweFoto:    "Maak een nieuwe foto of scan opnieuw.",
@@ -164,7 +170,7 @@ window.TEKSTEN = {
 
     // ---------- Voorbeeldtelefoon (gebruikt ook titel, knopScannen en houdOnderScanner) ----------
     voorbeeldCode:    "ZD123456789",
-    voorbeeldKnopWissen: "Klaar, en door!",
+    voorbeeldKnopWissen: "Wissen",
     voorbeeldOnderschrift: "Voorbeeldweergave",
 
     // ---------- Zo werkt het ----------
@@ -193,21 +199,12 @@ window.TEKSTEN = {
     deelknopLabel:    "deelknop",                      // voorgelezen door de schermlezer bij het deelicoon
     iphoneTitel:      "iPhone",
     iphone1:          "Open deze pagina in **Safari**.",
-    iphone2:          "Tik op de deelknop {deelknop} onderin of bovenin.",
-    iphone3:          "Kies **Zet op beginscherm** en tik op **Voeg toe**.",
+    iphone2:          "Tik op **•••** naast de adresbalk en dan op **Deel**. Op een oudere iPhone tik je meteen op de deelknop {deelknop}.",
+    iphone3:          "Kies **Zet op beginscherm** en tik op **Voeg toe**. Plaatjes van elke stap staan hieronder.",
     androidTitel:     "Android",
     android1:         "Open deze pagina in **Chrome**.",
     android2:         "Tik op **App installeren** bovenaan deze pagina.",
     android3:         "Lukt dat niet: tik op het menu **⋮** en kies **App installeren** of **Toevoegen aan startscherm**.",
-    // iPhone: camera één keer toestaan (blok onder de toestellen)
-    iphoneCameraTitel: "iPhone: camera één keer toestaan",
-    iphoneCameraIntro: "Een iPhone vraagt anders bij elke scan om toestemming voor de camera. Met deze instelling hoeft dat maar één keer.",
-    iphoneCamera1:    "Open deze pagina in **Safari** en tik op **App openen in de browser**.",
-    iphoneCamera2:    "Tik links in de adresbalk op **aA** (op nieuwere iPhones een menu-icoon).",
-    iphoneCamera3:    "Kies **Website-instellingen**.",
-    iphoneCamera4:    "Zet **Camera** op **Sta toe**.",
-    iphoneCamera5:    "Zet de app daarna op je beginscherm, of open hem opnieuw als hij er al staat.",
-    iphoneCameraNotitie: "Staat de app al op je beginscherm? Doe dan stap 1 t/m 4 en open de app opnieuw.",
     computerTitel:    "Vanaf de computer?",
     computerTekst:    "Scan deze QR-code met de camera van je telefoon.",
     qrLabel:          "QR-code naar deze pagina",      // voorgelezen door de schermlezer
@@ -222,14 +219,14 @@ window.TEKSTEN = {
     hulpInApp2Android: "Tik op het menu **⋮** en kies **Openen in Chrome**.",
     hulpInApp3:       "Tik daar opnieuw op **App installeren**.",
     // iPhone met Safari
-    hulpIphone1:      "Tik op de deelknop {deelknop} onderin het scherm (op iPad bovenin).",
+    hulpIphone1:      "Tik op **•••** naast de adresbalk en dan op **Deel**. Op een oudere iPhone tik je meteen op de deelknop {deelknop}.",
     hulpIphone2:      "Scroll naar beneden en kies **Zet op beginscherm**.",
     hulpIphone3:      "Tik rechtsboven op **Voeg toe**. De app staat nu als **ZD scanner** op je beginscherm.",
     // iPhone met een andere browser (Chrome, Firefox, Edge)
     hulpIphoneAnders1: "Open deze pagina in **Safari**. Dat gaat het makkelijkst.",
-    hulpIphoneAnders2: "Tik daar op de deelknop {deelknop}.",
+    hulpIphoneAnders2: "Tik daar op **•••** naast de adresbalk en dan op **Deel**.",
     hulpIphoneAnders3: "Kies **Zet op beginscherm** en tik op **Voeg toe**.",
-    hulpIphoneCamera: "Zet daarna de camera één keer op **Sta toe**, zie **iPhone: camera één keer toestaan** op deze pagina.",   // laatste stap, iPhone met Safari en met een andere browser
+    hulpIphoneCamera: "Zet daarna de camera één keer op **Sta toe**, zie **iPhone: installeren en camera** op deze pagina.",   // laatste stap, iPhone met Safari en met een andere browser
     hulpIphoneNotitie: "Apple staat geen installatieknop op websites toe. Daarom gaat het op een iPhone via het deelmenu. Het duurt maar een paar seconden.",
     // Android
     hulpAndroid1:     "Tik rechtsboven op het menu **⋮** van de browser.",
@@ -240,5 +237,33 @@ window.TEKSTEN = {
     hulpComputer1:    "Richt de camera van je telefoon op de QR-code onderaan deze pagina.",
     hulpComputer2:    "Tik op de link die verschijnt.",
     hulpComputer3:    "Tik op je telefoon op **App installeren**.",
+
+
+    /* ================= iPhone-handleiding (iphonehulp.js, in de app en op de installatiepagina) ================= */
+    iphoneHulpTitel:  "iPhone: installeren en camera",
+    iphoneInstalKop:  "App op je beginscherm zetten",
+    iphoneInstal1:    "Open de app in **Safari**. Tik rechts naast de adresbalk op **•••**.",
+    iphoneInstal2:    "Tik op **Deel**.",
+    iphoneInstal3:    "Scroll naar beneden en tik op **Zet op beginscherm**.",
+    iphoneInstal4:    "Laat **Open als webapp** aan staan en tik op **Voeg toe**. De app staat nu als **ZD scanner** op je beginscherm.",
+    iphoneInstalOuder: "Zie je geen **•••**, maar wel de deelknop {deelknop} onderin? Tik daarop en ga verder bij stap 3.",
+    iphoneCameraKop:  "Camera één keer toestaan",
+    iphoneCameraWaarom: "Anders vraagt je iPhone bij elke scan opnieuw om de camera.",
+    iphoneCam1:       "Open **Safari** (niet de app) en ga naar {adres}.",
+    iphoneCam2:       "Tik links in de adresbalk op het menu-icoon. Op een oudere iPhone staat daar **aA**.",
+    iphoneCam3:       "Tik op **Website-instellingen**.",
+    iphoneCam4:       "Zet **Camera** op **Sta toe**.",
+    iphoneCam5:       "Open de app opnieuw vanaf je beginscherm. Hij vraagt nu niet meer bij elke scan om de camera.",
+    iphonePlaatjesNoot: "De plaatjes zijn voorbeelden. Op jouw iPhone kan het er iets anders uitzien, afhankelijk van de iOS-versie.",
+    // woorden in de plaatjes: zoals ze op een Nederlandstalige iPhone staan
+    illDeel:          "Deel",
+    illZetOpBeginscherm: "Zet op beginscherm",
+    illAnnuleer:      "Annuleer",
+    illVoegToe:       "Voeg toe",
+    illAppNaam:       "ZD scanner",
+    illOpenAlsWebapp: "Open als webapp",
+    illWebsiteInstellingen: "Website-instellingen",
+    illCamera:        "Camera",
+    illStaToe:        "Sta toe",
   },
 };
