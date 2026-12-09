@@ -74,8 +74,12 @@ h1{margin:0;line-height:1.25}
 
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* melding over het codevak: fouten, voortgang en aanwijzingen, zonder dat de knoppen eronder verschuiven */
-.melding{grid-area:1/1;z-index:1;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--danger-600);border-radius:var(--r-md);
-  box-shadow:var(--shadow-pop);padding:16px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+/* Absoluut over het vak en met een eigen scrolbalk: ook bij grote tekst rekt de melding het vak nooit op. */
+.codearea{position:relative}
+.melding{position:absolute;inset:0;z-index:1;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--danger-600);border-radius:var(--r-md);
+  box-shadow:var(--shadow-pop);padding:16px;display:flex;flex-direction:column;gap:12px}
+/* midden in het vak als het past, bovenaan beginnen als het moet scrollen */
+.melding::before,.melding::after{content:"";flex:1 0 0;margin:-6px 0}
 .melding.bezig{border-top-color:var(--primary-700)}
 .melding.tip{border-top-color:var(--attentie-ic)}
 .melding-kop{display:flex;gap:12px;align-items:flex-start}
@@ -538,7 +542,7 @@ details a{color:var(--primary-700);font-weight:600}
     try{
       drawBarcode(code);
     }catch(e){melding("fout","meldingNietTonen");return}
-    currentCode=code;
+    currentCode=code; fotoPoging++;
     $("codeText").textContent=code;
     $("time").textContent=new Date().toLocaleTimeString(T.taal,{hour:"2-digit",minute:"2-digit"});
     $("expires").textContent=t("wordtGewist",{min:EXPIRE_MIN});
@@ -549,7 +553,7 @@ details a{color:var(--primary-700);font-weight:600}
     $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
   }
   function clearCode(){
-    clearTimeout(timer); currentCode=""; $("shareWarn").hidden=true;
+    clearTimeout(timer); currentCode=""; fotoPoging++; $("shareWarn").hidden=true;
     renderGhost();$("empty").hidden=false;
     if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}
     // Geen zichtbare bevestiging: het lege codevak laat al zien dat de code weg is,
@@ -594,11 +598,18 @@ details a{color:var(--primary-700);font-weight:600}
     }
     try{ await navigator.clipboard.writeText(currentCode); $("shareLabel").textContent=t("knopGekopieerd") }
     catch(e){
-      var r=document.createRange(); r.selectNodeContents($("codeText"));
-      var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      melding("fout","meldingKopierenMislukt",[],currentCode);
+      // Na het deelmenu staat de browser het klembord vaak niet meer toe; een nieuwe tik op Kopiëren wel.
+      melding("fout","meldingKopierenMislukt",[{t:"knopKopieren", fn:kopieerOpnieuw, primair:true}],currentCode);
     }
   });
+  function kopieerOpnieuw(){
+    var veld=$("meldingCode"), code=veld.value;
+    veld.focus(); veld.select(); try{ veld.setSelectionRange(0,code.length) }catch(e){}
+    function gelukt(){ sluitMelding(); $("shareLabel").textContent=t("knopGekopieerd") }
+    var ok=false; try{ ok=document.execCommand("copy") }catch(e){}
+    if(ok){ gelukt(); return }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(gelukt,function(){});
+  }
 
   /* ---------- decoderen ---------- */
   function zxingDecode(canvas){
@@ -733,8 +744,12 @@ details a{color:var(--primary-700);font-weight:600}
     track=stream.getVideoTracks()[0];
   }
 
+  // Volgnummer per camerastart: Annuleren maakt de lopende start ongeldig, zodat een late fout
+  // of een late camera na Annuleren niets meer doet.
+  var camPoging=0;
   async function startScanner(){
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ openPhotoPicker(); return }
+    var poging=++camPoging; fotoPoging++;
     $("melding").hidden=true;
     $("frame").classList.remove("hit"); lastRead=null; readCount=0; paused=false; ignoredCode=null;
     $("torchBtn").hidden=true; torchOn=false;
@@ -745,13 +760,14 @@ details a{color:var(--primary-700);font-weight:600}
       try{ stream=saved?await openStream(saved):await openStream(null) }
       catch(e){ if(saved){ store("crp.cameraId",null); stream=await openStream(null) } else throw e }
     }catch(e){
+      if(poging!==camPoging) return;
       $("scanner").hidden=true;
       melding("fout", e&&e.name==="NotAllowedError" ? "meldingCameraGeenToestemming" : "meldingCameraStartNiet", [FOTO]);
       return;
     }
     track=stream.getVideoTracks()[0];
     if(!hasTorch(track)){ try{ await findTorchCamera() }catch(e){} }
-    if($("scanner").hidden){ stopTracks(stream); stream=null; return }   // intussen geannuleerd
+    if(poging!==camPoging||$("scanner").hidden){ stopTracks(stream); stream=null; return }   // intussen geannuleerd
     var v=$("video"); v.srcObject=stream;
     try{ await v.play() }catch(e){}
     if(hasTorch(track)){
@@ -763,6 +779,7 @@ details a{color:var(--primary-700);font-weight:600}
     scanTick();
   }
   function stopScanner(){
+    camPoging++;
     scanning=false; paused=false; clearTimeout(loopTimer);
     ocrBusy=false; closeCheck(); stopOcr();
     stopTracks(stream); stream=null; track=null; torchOn=false;
@@ -787,19 +804,25 @@ details a{color:var(--primary-700);font-weight:600}
     ctx.drawImage(img,0,0,w,h);
     return c;
   }
+  // Volgnummer per foto: een nieuwe code, scan of Wissen maakt een foto die nog gelezen wordt ongeldig,
+  // zodat een laat resultaat nooit een nieuwere code vervangt (verwisselingsrisico).
+  var fotoPoging=0;
   $("photo").addEventListener("change", async function(ev){
     var f=ev.target.files&&ev.target.files[0]; ev.target.value="";
     if(!f) return;
+    var poging=++fotoPoging;
     melding("bezig","meldingBarcodeLezen");
     try{
       var img=await loadImage(f), code=null;
       var tries=[[1600,false],[1100,false],[2400,false],[1600,true],[800,false]];
-      for(var i=0;i<tries.length&&!code;i++){ code=await decodeCanvas(canvasFor(img,tries[i][0],tries[i][1])) }
+      for(var i=0;i<tries.length&&!code&&poging===fotoPoging;i++){ code=await decodeCanvas(canvasFor(img,tries[i][0],tries[i][1])) }
       URL.revokeObjectURL(img.src);
+      if(poging!==fotoPoging) return;
       if(!code) throw new Error("none");
       $("melding").hidden=true;
       accept(code, function(){ melding("tip","meldingNieuweFoto",[FOTO]) });
     }catch(e){
+      if(poging!==fotoPoging) return;
       melding("fout","meldingGeenBarcode",[FOTO]);
     }
   });
@@ -1058,19 +1081,29 @@ details a{color:var(--primary-700);font-weight:600}
 
   /* ---------- scherm Meer informatie ---------- */
   // Een stap in de geschiedenis, zodat de terugknop van Android het scherm sluit in plaats van de app.
+  // Het scherm volgt de geschiedenis: open precies als de huidige stap {meerInfo:true} is.
+  // Zo blijven terug, vooruit en herhaald tikken met elkaar in de pas.
+  function toonMeerInfo(aan){
+    if(aan===!$("meerInfo").hidden) return;
+    $("meerInfo").hidden=!aan;
+    // pagina eronder onbereikbaar voor toetsenbord en schermlezer zolang het scherm open is
+    document.querySelectorAll("body > header, body > main, body > .fz-merkbalk").forEach(function(el){ el.inert=aan });
+    if(aan){ $("meerInfo").querySelector(".inhoud").scrollTop=0; $("meerInfoTerug").focus() }
+    else $("meerInfoBtn").focus();
+  }
   function openMeerInfo(){
-    $("meerInfo").hidden=false; $("meerInfo").querySelector(".inhoud").scrollTop=0;
+    if(!$("meerInfo").hidden) return;
     try{ history.pushState({meerInfo:true},"") }catch(e){}
-    $("meerInfoTerug").focus();
+    toonMeerInfo(true);
   }
   function sluitMeerInfo(){
     if($("meerInfo").hidden) return;
     if(history.state&&history.state.meerInfo){ history.back(); return }
-    $("meerInfo").hidden=true; $("meerInfoBtn").focus();
+    toonMeerInfo(false);
   }
-  window.addEventListener("popstate",function(){
-    if(!$("meerInfo").hidden){ $("meerInfo").hidden=true; $("meerInfoBtn").focus() }
-  });
+  window.addEventListener("popstate",function(e){ toonMeerInfo(!!(e.state&&e.state.meerInfo)) });
+  // na herladen staat de app op het startscherm: een achtergebleven stap mag het scherm niet later openen
+  try{ if(history.state&&history.state.meerInfo) history.replaceState(null,"") }catch(e){}
   $("meerInfoBtn").addEventListener("click",openMeerInfo);
   $("meerInfoTerug").addEventListener("click",sluitMeerInfo);
 
