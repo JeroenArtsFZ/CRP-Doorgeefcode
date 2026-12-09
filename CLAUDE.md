@@ -10,7 +10,7 @@ Offline webapp (PWA) voor het lab van Fonkelzorg. Een medewerker scant met de te
 - App: `https://jeroenartsfz.github.io/CRP-Doorgeefcode/`
 - Landingspagina met installatieknop: `.../installeren.html`
 - Gehost via GitHub Pages vanaf de branch `main`, map root.
-- Huidige versie: **1.5.0, proefversie** (ZD-code lezen, huisstijl apps). De branch `zd-code-lezen` blijft daarnaast als testversie gepubliceerd op `.../CRP-Doorgeefcode/test/`. Zie `LEESMIJ.md` voor de versiegeschiedenis.
+- Huidige versie: **1.6.0, proefversie** (altijd licht, startscherm op één scherm, Meer informatie, iPhone-handleiding). De branch `zd-code-lezen` blijft daarnaast als testversie gepubliceerd op `.../CRP-Doorgeefcode/test/`. Zie `LEESMIJ.md` voor de versiegeschiedenis.
 - Publicatie via `.github/workflows/pages.yml`: `main` in de hoofdmap, de testbranch in `/test/`. Vereist Pages-bron "GitHub Actions" en de testbranch als toegestane deployment branch van de environment `github-pages`.
 
 ## Bestanden
@@ -20,6 +20,7 @@ Offline webapp (PWA) voor het lab van Fonkelzorg. Een medewerker scant met de te
 | `index.html` | De hele app: opmaak, CSS en JS in één bestand (teksten in `teksten.js`) |
 | `teksten.js` | Alle teksten van app en landingspagina, per taal (nu alleen `nl`). Jeroen past hier zelf teksten aan |
 | `vertalen.js` | Zet de teksten op de pagina: `data-t`, `data-t-attr`, `data-var-*`, en `T.t()` / `T.html()` in de code |
+| `iphonehulp.js` | iPhone-handleiding (installeren en camera toestaan) met getekende plaatjes als inline SVG. Eén versie voor app en installatiepagina; alle woorden, ook in de plaatjes, staan in `teksten.js` |
 | `installeren.html` | Landingspagina: uitleg, installatieknop per toestel, QR-code voor desktop |
 | `sw.js` | Service worker: network-first voor pagina's, cache-first voor overige bestanden |
 | `manifest.webmanifest` | Naam "ZD code scanner", korte naam "ZD scanner" |
@@ -57,10 +58,14 @@ Er is geen build-stap en er zijn geen dependencies om te installeren.
 
 **Delen**
 - Na een tik op Delen verschijnt altijd eerst de privacywaarschuwing "Let op bij delen" met "Wil je doorgaan met delen?" (**Nee** / **Ja, delen**). Alleen bij Ja opent `navigator.share` met de code als tekst. Zonder deelmenu wordt de code naar het klembord gekopieerd.
-- De afspraken staan in de uitklapper "Privacy en veilig delen": alleen via Outlook of Teams; buiten Fonkelzorg alleen als het past bij het zorgproces; nooit samen met naam, geboortedatum of BSN; fouten melden bij de praktijkhouder (zonder contactgegevens).
+- De afspraken staan in de uitklapper "Privacy en veilig delen" (vanaf 1.6.0 onder Meer informatie): alleen via Outlook of Teams; buiten Fonkelzorg alleen als het past bij het zorgproces; nooit samen met naam, geboortedatum of BSN; fouten melden bij de praktijkhouder (zonder contactgegevens).
 
-**Hoofdscherm (1.3.1)**
-- Volgorde: (opstartmelding proefversie,) header met logo en appnaam, codevak, knop **Code scannen**, status, uitklappers Handmatige invoer, Instructie gebruik, Scan tips, Privacy en veilig delen, feedbackregel, versie. Uitklappers standaard ingeklapt.
+**Hoofdscherm (1.6.0)**
+- Volgorde: (opstartmelding proefversie,) header met logo en appnaam, codevak, knop **Code scannen**, status (alleen fouten en voortgang), uitklapper Handmatige invoer, knop **Meer informatie**. Uitklappers standaard ingeklapt.
+- **Eén scherm (keuze Jeroen, 9-12-2026):** het startscherm past zonder scrollen op één scherm, leeg en met code, in de geïnstalleerde app op telefoons van de laatste 4 jaar. Kleinste maat: iPhone SE (2022), 375×647. Controleer ook 360×740, 390×763 en 430×880. Met Handmatige invoer open en het toetsenbord in beeld hoeft het niet te passen. Daarvoor is de barcode op een scherm lager dan 760px minder hoog (`drawBarcode` in `index.html`); de breedte van de streepjes blijft gelijk.
+- **Meer informatie** is een eigen schermvullend scherm met **Terug** (geen venster: volgens de keuzeregel van de styleguide is een venster voor een handeling of bevestiging). Inhoud: Instructie gebruik, Scan tips, iPhone: installeren en camera, Privacy en veilig delen, feedbackregel, versie. Het scherm zet een stap in de geschiedenis, zodat de terugknop van Android het sluit.
+- **Geen bevestigingsmeldingen in de layout (keuze Jeroen, 9-12-2026):** een handeling waarvan het resultaat al zichtbaar is, krijgt geen zichtbare melding die de pagina verschuift (zoals "Code gewist." na Wissen; die hoort alleen de schermlezer, via `#srMelding`). Dit volgt de vuistregel van de styleguide van het Gloeicentrum: meld wat de gebruiker niet kan zien. Foutmeldingen blijven zichtbaar.
+- **Altijd licht (vanaf 1.6.0):** `color-scheme: only light` in de meta-tag en de CSS van beide pagina's, zodat een geforceerde donkere modus (zoals Chrome op Android) de app niet donker maakt. De barcode is een afbeelding (canvas → PNG) en geen SVG: afbeeldingen worden in een donkere modus meestal niet omgekleurd. Test met Chromium en `--force-dark-mode --enable-features=WebContentsForceDark`.
 - Camerascherm (vanaf 1.5.0): tabbladen **Barcode** (standaard bij elke start) en **ZD-code lezen** bovenaan. In ZD-code lezen staat een vaste gele lijn in het kader en de brede knop **Lees code** direct onder het kader.
 - Het codevak is leeg en gevuld even hoog: `.codearea` stapelt het resultaatpaneel (met de klasse `ghost` onzichtbaar gevuld met `ZD000000000`) en het lege vak. Zo blijft de knop op een vaste plek.
 - Het lege vak toont een vervaagd **willekeurig** streeppatroon. Dat mag nooit een echte, scanbare barcode worden.
@@ -90,7 +95,7 @@ Het nagebootste verwijsscherm op `testpagina.html` gebruikt bewust een systeemle
 ## Nieuwe versie uitbrengen
 
 Bij elke wijziging die op de telefoons moet landen:
-1. Verhoog `VERSION` in `sw.js` (nu `v11`; de cachenaam is `crp-doorgeefcode-v11`, in de testversie `crp-doorgeefcode-test-v11`). Zonder deze stap halen telefoons de update niet betrouwbaar op.
+1. Verhoog `VERSION` in `sw.js` (nu `v12`; de cachenaam is `crp-doorgeefcode-v12`, in de testversie `crp-doorgeefcode-test-v12`). Zonder deze stap halen telefoons de update niet betrouwbaar op.
 2. Pas het versienummer aan in `data-var-versie` van `.version` in `index.html` en van de footer in `installeren.html`.
 3. Voeg een regel toe aan de versietabel in `LEESMIJ.md`.
 4. Nieuwe bestanden die offline nodig zijn, zet je in `FILES` in `sw.js`. Uitzondering: `lib/tesseract/` wordt niet vooraf opgehaald maar bij het eerste gebruik bewaard (`LAZY_DIR`).
@@ -107,7 +112,7 @@ Bij elke wijziging die op de telefoons moet landen:
 
 - Android (Chrome) heeft de ingebouwde `BarcodeDetector`. Safari op iPhone heeft die niet, en daar leest alleen ZXing (JavaScript).
 - Vanaf 1.4.0 krijgt ZXing de uitsnede zonder 2× vergroten en probeert hij eerst `GlobalHistogramBinarizer`, daarna `HybridBinarizer`. In een simulatie las dit 11 van 20 lastige situaties, tegen 7 met de oude aanpak. De ingebouwde herkenning (Android) houdt de 2× vergroting.
-- Cameratoestemming: iOS vraagt bij elke scan opnieuw, omdat de app de camera na elke scan stopt (privacyregel) en iOS de toestemming niet vasthoudt. Oplossing (1.4.1, door Jeroen getest): in Safari via aA → Website-instellingen → Camera → Sta toe. De instructie staat op de installatiepagina (`#iphone-camera`); de app toont op iPhone een tip met een link ernaar. De camera langer laten doorlopen is bewust níet gekozen.
+- Cameratoestemming: iOS vraagt bij elke scan opnieuw, omdat de app de camera na elke scan stopt (privacyregel) en iOS de toestemming niet vasthoudt. Oplossing (1.4.1, door Jeroen getest): in Safari via aA → Website-instellingen → Camera → Sta toe. Vanaf 1.6.0 staat de instructie met getekende plaatjes in `iphonehulp.js`: in de app onder Meer informatie en op de installatiepagina (`#iphone-camera`). Op iPhone toont Scan tips een verwijzing ernaar. De stappen volgen iOS 26 (**•••** → **Deel** → **Zet op beginscherm**, **Open als webapp** aan), met een uitweg voor de deelknop op oudere iOS-versies. De Nederlandse woorden in Safari zijn nog niet op een echte iPhone met iOS 26 gecontroleerd. Na de verhuizing naar `Fonkelzorg/zd-scanner` verdwijnt `installeren.html` (plan bij Gloeicentrum-issue #489); de handleiding in de app blijft. De camera langer laten doorlopen is bewust níet gekozen.
 - Onscherpte en te kleine streepjes in beeld zijn de grootste oorzaak van niet lezen. Geen lezer lost dat op.
 - Mogelijke vervolgstap als iPhones slecht blijven lezen (nog niet gekozen door Jeroen): een iOS-testbranch met diagnose (camerresolutie, pogingen per seconde) en eventueel zxing-wasm (zxing-cpp, MIT, ongeveer 1 MB, lokaal meeleveren). In de simulatie was zxing-wasm 5 tot 10 keer sneller per poging, maar niet vaker succesvol.
 

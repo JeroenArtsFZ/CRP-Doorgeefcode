@@ -57,7 +57,7 @@ window.TEKSTEN = {
     instructie2:      "Tik op **Code scannen** en houd de barcode in het gele kader. De app herkent hem vanzelf.",
     instructie3:      "Houd het telefoonscherm onder de scanner van het lab apparaat.",
     instructie4:      "Controleer of de code en het juiste monster bij dezelfde patiënt horen.",
-    instructie5:      "Tik op **Klaar, wissen**. (Na 10 minuten wist de code zichzelf).",
+    instructie5:      "Tik op **Wissen**. Na 10 minuten wist de code zichzelf.",
     instructie6:      "Geen barcode in beeld? Kies in het camerascherm **ZD-code lezen**, zet de ZD-code op de gele lijn en tik op **Lees code**. Controleer de gelezen code en tik op **Bevestig**.",
 
     // ---------- Uitklapper Scan tips ----------
@@ -139,7 +139,7 @@ window.TEKSTEN = {
 
     // ---------- Meldingen onder de knop Code scannen ----------
     meldingVulCodeIn:     "Vul eerst een code in.",
-    meldingGewist:        "Code gewist.",
+    meldingGewist:        "Code gewist.",                  // alleen voor de schermlezer, niet zichtbaar
     meldingNietTonen:     "Deze code kan niet als Code 128 worden getoond. Controleer de invoer.",
     meldingKopierenMislukt: "Kopiëren lukte niet automatisch. De code is geselecteerd, kopieer hem met lang drukken.",
     meldingCameraGeenToestemming: "De app mag de camera niet gebruiken. Geef toestemming in de instellingen, of gebruik handmatige invoer.",
