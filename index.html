@@ -499,7 +499,10 @@ details a{color:var(--primary-700);font-weight:600}
   var IC={fout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17v.5"/></svg>',
     tip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 11v6M12 7v.5"/></svg>',
     bezig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4a8 8 0 1 1-8 8"/></svg>'};
+  // Volgnummers: een nieuwe melding of een nieuwe code maakt een lopende deel- of kopieeractie ongeldig.
+  var meldingNr=0, deelPoging=0;
   function melding(soort, sleutel, acties, code){
+    meldingNr++; deelPoging++;
     var m=$("melding");
     m.className="melding "+soort; m.setAttribute("role", soort==="fout"?"alert":"status");
     $("meldingIc").innerHTML=IC[soort]; $("meldingTekst").textContent=t(sleutel);
@@ -542,7 +545,7 @@ details a{color:var(--primary-700);font-weight:600}
     try{
       drawBarcode(code);
     }catch(e){melding("fout","meldingNietTonen");return}
-    currentCode=code; fotoPoging++;
+    currentCode=code; fotoPoging++; deelPoging++;
     $("codeText").textContent=code;
     $("time").textContent=new Date().toLocaleTimeString(T.taal,{hour:"2-digit",minute:"2-digit"});
     $("expires").textContent=t("wordtGewist",{min:EXPIRE_MIN});
@@ -553,7 +556,7 @@ details a{color:var(--primary-700);font-weight:600}
     $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
   }
   function clearCode(){
-    clearTimeout(timer); currentCode=""; fotoPoging++; $("shareWarn").hidden=true;
+    clearTimeout(timer); currentCode=""; fotoPoging++; deelPoging++; $("shareWarn").hidden=true;
     renderGhost();$("empty").hidden=false;
     if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}
     // Geen zichtbare bevestiging: het lege codevak laat al zien dat de code weg is,
@@ -591,21 +594,27 @@ details a{color:var(--primary-700);font-weight:600}
   $("shareNo").addEventListener("click", closeShareWarn);
   $("shareYes").addEventListener("click", async function(){
     $("shareWarn").hidden=true;
-    if(!currentCode) return;
+    // code en volgnummer vastleggen: na elke wachtstap controleren of de actie nog geldt
+    var code=currentCode, poging=++deelPoging;
+    function geldig(){ return poging===deelPoging&&code===currentCode }
+    if(!code) return;
     if(navigator.share){
-      try{ await navigator.share({text:currentCode}); return }
+      try{ await navigator.share({text:code}); return }
       catch(e){ if(e&&e.name==="AbortError") return }   // gebruiker sloot het deelmenu
     }
-    try{ await navigator.clipboard.writeText(currentCode); $("shareLabel").textContent=t("knopGekopieerd") }
+    if(!geldig()) return;
+    try{ await navigator.clipboard.writeText(code); if(geldig()) $("shareLabel").textContent=t("knopGekopieerd") }
     catch(e){
+      if(!geldig()) return;
       // Na het deelmenu staat de browser het klembord vaak niet meer toe; een nieuwe tik op Kopiëren wel.
-      melding("fout","meldingKopierenMislukt",[{t:"knopKopieren", fn:kopieerOpnieuw, primair:true}],currentCode);
+      melding("fout","meldingKopierenMislukt",[{t:"knopKopieren", fn:kopieerOpnieuw, primair:true}],code);
     }
   });
   function kopieerOpnieuw(){
-    var veld=$("meldingCode"), code=veld.value;
+    var veld=$("meldingCode"), code=veld.value, nr=meldingNr;
     veld.focus(); veld.select(); try{ veld.setSelectionRange(0,code.length) }catch(e){}
-    function gelukt(){ sluitMelding(); $("shareLabel").textContent=t("knopGekopieerd") }
+    // alleen de eigen melding sluiten, en alleen als dezelfde code nog op het scherm staat
+    function gelukt(){ if(nr!==meldingNr||code!==currentCode) return; sluitMelding(); $("shareLabel").textContent=t("knopGekopieerd") }
     var ok=false; try{ ok=document.execCommand("copy") }catch(e){}
     if(ok){ gelukt(); return }
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(gelukt,function(){});
@@ -680,9 +689,10 @@ details a{color:var(--primary-700);font-weight:600}
   /* lamp */
   function hasTorch(t){ try{ var c=t.getCapabilities?t.getCapabilities():{}; return !!c.torch }catch(e){ return false } }
   async function setTorch(on){
-    if(!track) return false;
-    try{ await track.applyConstraints({advanced:[{torch:on}]}) }
-    catch(e){ try{ await track.applyConstraints({torch:on}) }catch(e2){ return false } }
+    var tr=track; if(!tr) return false;
+    try{ await tr.applyConstraints({advanced:[{torch:on}]}) }
+    catch(e){ try{ await tr.applyConstraints({torch:on}) }catch(e2){ return false } }
+    if(tr!==track) return false;   // camera intussen gestopt of vervangen
     torchOn=on;
     $("torchBtn").setAttribute("aria-pressed",on?"true":"false");
     $("torchBtn").setAttribute("aria-label",t(on?"lampUit":"lampAan"));
@@ -695,8 +705,8 @@ details a{color:var(--primary-700);font-weight:600}
 
   /* belichting en scherpstelling op het kader richten */
   async function tuneCamera(){
-    if(!track) return;
-    var caps={}; try{ caps=track.getCapabilities?track.getCapabilities():{} }catch(e){}
+    var tr=track; if(!tr) return;
+    var caps={}; try{ caps=tr.getCapabilities?tr.getCapabilities():{} }catch(e){}
     var adv={};
     if(caps.focusMode&&caps.focusMode.indexOf("continuous")>-1) adv.focusMode="continuous";
     if(caps.exposureMode&&caps.exposureMode.indexOf("continuous")>-1) adv.exposureMode="continuous";
@@ -708,7 +718,8 @@ details a{color:var(--primary-700);font-weight:600}
     }
     for(var k in adv){
       var one={}; one[k]=adv[k];
-      try{ await track.applyConstraints({advanced:[one]}) }catch(e){}   // per instelling, zodat één weigering de rest niet blokkeert
+      if(tr!==track) return;   // camera intussen gestopt of vervangen
+      try{ await tr.applyConstraints({advanced:[one]}) }catch(e){}   // per instelling, zodat één weigering de rest niet blokkeert
     }
   }
 
@@ -719,12 +730,15 @@ details a{color:var(--primary-700);font-weight:600}
   }
   function stopTracks(s){ if(s) s.getTracks().forEach(function(t){t.stop()}) }
 
-  // Android: als de gekozen camera geen lamp heeft, zoek een andere camera achterop die er wel een heeft
-  async function findTorchCamera(){
-    if(/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
-    var devs=[]; try{ devs=(await navigator.mediaDevices.enumerateDevices()).filter(function(d){return d.kind==="videoinput"}) }catch(e){ return }
-    if(devs.length<2) return;
-    var currentId=(track.getSettings&&track.getSettings().deviceId)||"";
+  // Android: als de gekozen camera geen lamp heeft, zoek een andere camera achterop die er wel een heeft.
+  // Werkt met eigen streams: geeft de stream terug die gebruikt moet worden, of null als de start
+  // intussen ongeldig is (dan zijn alle eigen streams al gestopt).
+  async function findTorchCamera(s0, poging){
+    if(/iPhone|iPad|iPod/.test(navigator.userAgent)) return s0;
+    var devs=[]; try{ devs=(await navigator.mediaDevices.enumerateDevices()).filter(function(d){return d.kind==="videoinput"}) }catch(e){ devs=[] }
+    if(poging!==camPoging){ stopTracks(s0); return null }
+    if(devs.length<2) return s0;
+    var t0=s0.getVideoTracks()[0], currentId=(t0.getSettings&&t0.getSettings().deviceId)||"";
     var tried=0;
     for(var i=0;i<devs.length&&tried<3;i++){
       var d=devs[i]; if(!d.deviceId||d.deviceId===currentId) continue;
@@ -732,16 +746,21 @@ details a{color:var(--primary-700);font-weight:600}
       tried++;
       var s=null;
       try{
-        stopTracks(stream); stream=null;
+        stopTracks(s0);   // veel telefoons openen maar één camera tegelijk
         s=await openStream(d.deviceId);
+        if(poging!==camPoging){ stopTracks(s); return null }
         var t=s.getVideoTracks()[0], fm=(t.getSettings&&t.getSettings().facingMode)||"";
-        if(hasTorch(t)&&fm!=="user"){ stream=s; track=t; store("crp.cameraId",d.deviceId); return }
+        if(hasTorch(t)&&fm!=="user"){ store("crp.cameraId",d.deviceId); return s }
         stopTracks(s);
-      }catch(e){ stopTracks(s) }
+      }catch(e){ stopTracks(s); if(poging!==camPoging) return null }
     }
+    if(!tried) return s0;
     // niets gevonden: terug naar de oorspronkelijke camera
-    try{ stream=await openStream(currentId||null) }catch(e){ stream=await openStream(null) }
-    track=stream.getVideoTracks()[0];
+    var s1;
+    try{ s1=await openStream(currentId||null) }
+    catch(e){ if(poging!==camPoging) return null; s1=await openStream(null) }
+    if(poging!==camPoging){ stopTracks(s1); return null }
+    return s1;
   }
 
   // Volgnummer per camerastart: Annuleren maakt de lopende start ongeldig, zodat een late fout
@@ -749,33 +768,46 @@ details a{color:var(--primary-700);font-weight:600}
   var camPoging=0;
   async function startScanner(){
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ openPhotoPicker(); return }
-    var poging=++camPoging; fotoPoging++;
+    var poging=++camPoging; fotoPoging++; deelPoging++;
     $("melding").hidden=true;
     $("frame").classList.remove("hit"); lastRead=null; readCount=0; paused=false; ignoredCode=null;
     $("torchBtn").hidden=true; torchOn=false;
     $("scanner").hidden=false;
     setMode(mode);
+    // Eigen stream per start; pas als de start nog geldig is, wordt hij de globale stream.
+    // Na elke wachtstap: is de start ongeldig, dan alleen de eigen stream stoppen.
+    var s=null;
     try{
       var saved=load("crp.cameraId");
-      try{ stream=saved?await openStream(saved):await openStream(null) }
-      catch(e){ if(saved){ store("crp.cameraId",null); stream=await openStream(null) } else throw e }
+      try{ s=saved?await openStream(saved):await openStream(null) }
+      catch(e){ if(saved&&poging===camPoging){ store("crp.cameraId",null); s=await openStream(null) } else throw e }
     }catch(e){
       if(poging!==camPoging) return;
       $("scanner").hidden=true;
       melding("fout", e&&e.name==="NotAllowedError" ? "meldingCameraGeenToestemming" : "meldingCameraStartNiet", [FOTO]);
       return;
     }
-    track=stream.getVideoTracks()[0];
-    if(!hasTorch(track)){ try{ await findTorchCamera() }catch(e){} }
-    if(poging!==camPoging||$("scanner").hidden){ stopTracks(stream); stream=null; return }   // intussen geannuleerd
-    var v=$("video"); v.srcObject=stream;
+    if(poging!==camPoging){ stopTracks(s); return }   // intussen geannuleerd
+    if(!hasTorch(s.getVideoTracks()[0])){
+      try{ s=await findTorchCamera(s,poging) }
+      catch(e){
+        if(poging!==camPoging) return;
+        $("scanner").hidden=true; melding("fout","meldingCameraStartNiet",[FOTO]); return;
+      }
+      if(!s) return;
+    }
+    if(poging!==camPoging){ stopTracks(s); return }
+    stream=s; track=s.getVideoTracks()[0];   // vanaf hier stopt stopScanner deze stream
+    var v=$("video"); v.srcObject=s;
     try{ await v.play() }catch(e){}
+    if(poging!==camPoging) return;
     if(hasTorch(track)){
       $("torchBtn").hidden=false;
       if(load("crp.torch")==="1") await setTorch(true);
+      if(poging!==camPoging) return;
     }
     scanning=true;
-    setTimeout(tuneCamera, 300);   // pas als het beeld er is, zodat de positie van het kader bekend is
+    setTimeout(function(){ if(poging===camPoging) tuneCamera() }, 300);   // pas als het beeld er is, zodat de positie van het kader bekend is
     scanTick();
   }
   function stopScanner(){
@@ -1096,12 +1128,13 @@ details a{color:var(--primary-700);font-weight:600}
     try{ history.pushState({meerInfo:true},"") }catch(e){}
     toonMeerInfo(true);
   }
+  var terugBezig=false;   // één history.back() tegelijk, ook als iemand snel vaker op Terug tikt
   function sluitMeerInfo(){
-    if($("meerInfo").hidden) return;
-    if(history.state&&history.state.meerInfo){ history.back(); return }
+    if($("meerInfo").hidden||terugBezig) return;
+    if(history.state&&history.state.meerInfo){ terugBezig=true; history.back(); return }
     toonMeerInfo(false);
   }
-  window.addEventListener("popstate",function(e){ toonMeerInfo(!!(e.state&&e.state.meerInfo)) });
+  window.addEventListener("popstate",function(e){ terugBezig=false; toonMeerInfo(!!(e.state&&e.state.meerInfo)) });
   // na herladen staat de app op het startscherm: een achtergebleven stap mag het scherm niet later openen
   try{ if(history.state&&history.state.meerInfo) history.replaceState(null,"") }catch(e){}
   $("meerInfoBtn").addEventListener("click",openMeerInfo);
@@ -1150,7 +1183,7 @@ details a{color:var(--primary-700);font-weight:600}
     if(scanning) stopScanner();
   });
   document.addEventListener("visibilitychange",function(){
-    if(document.visibilityState==="hidden"&&scanning){ closeWarn(); stopScanner() }   // camera vrijgeven als de app naar de achtergrond gaat
+    if(document.visibilityState==="hidden"&&!$("scanner").hidden){ closeWarn(); stopScanner() }   // camera vrijgeven als de app naar de achtergrond gaat, ook tijdens het opstarten
     if(document.visibilityState==="visible"&&hasCode()) requestWake();
   });
 })();

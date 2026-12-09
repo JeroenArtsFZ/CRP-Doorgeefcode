@@ -45,7 +45,7 @@ jobs:
 
       - name: Site samenstellen
         run: |
-          rm -rf site/.git site/.github
+          rm -rf site/.git site/.github site/tests   # tests niet publiceren
           if [ -d testsrc ] && [ "${{ steps.test.outcome }}" = "success" ]; then
             rm -rf testsrc/.git testsrc/.github
             mkdir -p site/test
