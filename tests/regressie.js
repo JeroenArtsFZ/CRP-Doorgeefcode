@@ -44,13 +44,17 @@ function nabootsing(){
 }
 
 (async()=>{
+  const wacht=ms=>new Promise(r=>setTimeout(r,ms));
   // De server kan een "versie" in pagina's, teksten.js en sw.js zetten (voor de updatetests),
   // en serveert dezelfde bestanden ook onder /test/ (de testversie, met eigen versie "T").
-  let versie="A";
-  const server=http.createServer((req,res)=>{
+  // serverFout: bestanden die nu een serverfout geven; serverVertraging: bestanden die zoveel ms later komen.
+  let versie="A", serverFout=new Set(), serverVertraging={};
+  const server=http.createServer(async(req,res)=>{
     let rel=decodeURIComponent(req.url.split("?")[0]).replace(/^\/+/,""), v=versie;
     if(rel.startsWith("test/")){ rel=rel.slice(5); v="T" }
     if(!rel||rel.endsWith("/")) rel+="index.html";
+    if(serverVertraging[rel]) await wacht(serverVertraging[rel]);
+    if(serverFout.has(rel)){ res.writeHead(500); return res.end() }
     const f=path.join(ROOT,rel);
     if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){ res.writeHead(404); return res.end() }
     const type=TYPES[path.extname(f)]||"application/octet-stream";
@@ -67,7 +71,7 @@ function nabootsing(){
   const ok=(naam,voorwaarde,extra)=>{ if(voorwaarde) geslaagd++; else fouten++; console.log((voorwaarde?"OK   ":"FOUT ")+naam+(extra?"  ("+extra+")":"")) };
 
   async function pagina(cfg, opslag){
-    versie="A";
+    versie="A"; serverFout=new Set(); serverVertraging={};
     const ctx=await browser.newContext({viewport:{width:390,height:844}, serviceWorkers:"block"});
     const p=await ctx.newPage(); p.__fouten=[]; p.on("pageerror",e=>p.__fouten.push(e.message));
     await p.addInitScript(nabootsing);
@@ -76,7 +80,6 @@ function nabootsing(){
     if(cfg) await p.evaluate(c=>Object.assign(__cfg,c), cfg);
     return p;
   }
-  const wacht=ms=>new Promise(r=>setTimeout(r,ms));
   const camStatus=p=>p.evaluate(()=>({
     live:__streams.map(s=>s.getVideoTracks()[0].readyState==="live"),
     video:__streams.indexOf(document.getElementById("video").srcObject),
@@ -277,6 +280,26 @@ function nabootsing(){
     await sluit(p);
   }
 
+  { // 6c tweede deelactie wacht in de rij; de code wordt gewist voordat hij aan de beurt is
+    const p=await pagina({share:[{ms:0,fout:"NotAllowedError"},{ms:0,fout:"NotAllowedError"}], clip:[{ms:600},{ms:0}]});
+    await toonCode(p,"198632377"); await p.click("#shareBtn"); await p.click("#shareYes"); await wacht(50);
+    await p.click("#shareBtn"); await p.click("#shareYes"); await wacht(100);
+    await p.click("#clearBtn"); await wacht(900);
+    const k=await p.evaluate(()=>({gestart:__klembord.gestart, max:__klembord.max}));
+    ok("6c gewist terwijl een kopie in de rij wacht: die kopie wordt overgeslagen", k.gestart.length===1&&k.max===1&&!(await melding(p))&&(await p.textContent("#shareLabel"))!=="Gekopieerd", JSON.stringify(k));
+    await sluit(p);
+  }
+  { // 6d tweede Kopiëren wacht in de rij; de code wordt vervangen voordat hij aan de beurt is
+    const p=await pagina({clip:[{ms:0,fout:true},{ms:600},{ms:0}]});
+    await toonCode(p,"198632377"); await p.click("#shareBtn"); await p.click("#shareYes"); await wacht(100);
+    const knop='#meldingActies button:has-text("Kopiëren")';
+    await p.click(knop); await wacht(50); await p.click(knop); await wacht(100);
+    await toonCode(p,"111111118"); await wacht(900);
+    const k=await p.evaluate(()=>({gestart:__klembord.gestart, max:__klembord.max, kopie:__kopie}));
+    ok("6d code vervangen terwijl een Kopiëren in de rij wacht: die kopie wordt overgeslagen", k.gestart.length===2&&k.max===1&&!k.kopie.includes("ZD111111118")&&(await p.textContent("#shareLabel"))!=="Gekopieerd", JSON.stringify(k));
+    await sluit(p);
+  }
+
   // ---------- 7. knoppen onder de melding ----------
   { const p=await pagina({clip:[{ms:0,fout:true}]});
     await toonCode(p,"198632377"); await p.click("#shareBtn"); await p.click("#shareYes"); await wacht(100);
@@ -307,18 +330,50 @@ function nabootsing(){
     ok("8b offline: installeren.html onder zijn eigen adres bewaard", !c.app&&c.html==="A", JSON.stringify(c));
     await p.context().setOffline(false); await sluit(p);
   }
-  { versie="A"; const p=await swPagina();
+  // Elke geladen pagina noteert haar eigen versie en die van teksten.js, om menging te betrappen.
+  async function volgVersies(p){ const lijst=[]; await p.exposeFunction("__meld",v=>lijst.push(v));
+    await p.addInitScript(()=>addEventListener("load",()=>__meld({html:(document.querySelector('meta[name=testversie]')||{}).content, js:window.__jsVersie, pad:location.pathname}))); return lijst }
+  const gemengd=lijst=>lijst.filter(v=>v.html!==v.js);
+  const wachtOp=(p,v,ms)=>p.waitForFunction(v=>window.__jsVersie===v&&document.querySelector('meta[name=testversie]').content===v,v,{timeout:ms||15000}).catch(()=>{});
+  { versie="A"; const p=await swPagina(); const gezien=await volgVersies(p);
     await p.goto(URL_APP); await gestuurd(p); await wacht(500);
     versie="B";   // nieuwe versie op de server: pagina, script en service worker
-    await p.reload(); await p.waitForLoadState("load"); const a=await versies(p);
-    ok("8c update: nieuwe pagina draait meteen met het nieuwe script", a.html==="B"&&a.js==="B", JSON.stringify(a));
-    await wacht(2500);   // nieuwe service worker installeert en neemt over
+    await p.reload(); await wachtOp(p,"B");
+    const a=await versies(p);
+    ok("8c update: de app herlaadt zichzelf naar de nieuwe versie, nooit gemengd", a.html==="B"&&a.js==="B"&&!gemengd(gezien).length, JSON.stringify(gezien));
     await p.context().setOffline(true);
     await p.reload(); const b=await versies(p);
     ok("8d na de update offline: pagina en script van dezelfde versie", b.html==="B"&&b.js==="B"&&b.app, JSON.stringify(b));
     const caches=await p.evaluate(()=>caches.keys());
     ok("8e oude opslag van de app opgeruimd", caches.length===1&&/v\d+-B$/.test(caches[0]), JSON.stringify(caches));
     await p.context().setOffline(false); await sluit(p);
+  }
+  { // 8h nieuwe HTML staat klaar, maar het bijbehorende script faalt: de app blijft op de oude versie
+    versie="A"; const p=await swPagina(); const gezien=await volgVersies(p);
+    await p.goto(URL_APP); await gestuurd(p); await wacht(500);
+    versie="B"; serverFout=new Set(["teksten.js"]);
+    await p.reload(); await wacht(2500); await p.reload(); await wacht(500);
+    const a=await versies(p), c1=await p.evaluate(()=>caches.keys());
+    ok("8h script van de nieuwe versie faalt: app blijft samenhangend op de oude versie", a.html==="A"&&a.js==="A"&&!gemengd(gezien).length&&c1.length===1&&/v\d+-A$/.test(c1[0]), JSON.stringify({a,c1}));
+    await p.context().setOffline(true); await p.reload(); const b=await versies(p);
+    ok(" …en werkt offline nog met de oude versie", b.html==="A"&&b.js==="A"&&b.app, JSON.stringify(b));
+    await p.context().setOffline(false);
+    serverFout=new Set();   // de server is weer in orde: nu wel bijwerken
+    await p.reload(); await wachtOp(p,"B");
+    const d=await versies(p);
+    ok(" …en werkt bij zodra alle bestanden wel lukken", d.html==="B"&&d.js==="B"&&!gemengd(gezien).length, JSON.stringify(gezien.slice(-3)));
+    await sluit(p);
+  }
+  { // 8i nieuwe HTML staat klaar, maar het bijbehorende script is traag: geen menging tijdens het wachten
+    versie="A"; const p=await swPagina(); const gezien=await volgVersies(p);
+    await p.goto(URL_APP); await gestuurd(p); await wacht(500);
+    versie="B"; serverVertraging={"teksten.js":4000};
+    await p.reload(); await wacht(1000); await p.reload(); await wacht(300);
+    const a=await versies(p);
+    await wachtOp(p,"B",20000);
+    const b=await versies(p);
+    ok("8i script van de nieuwe versie is traag: eerst samenhangend oud, daarna samenhangend nieuw", a.html==="A"&&a.js==="A"&&b.html==="B"&&b.js==="B"&&!gemengd(gezien).length, JSON.stringify(gezien));
+    serverVertraging={}; await sluit(p);
   }
   { versie="A"; const p=await swPagina();
     await p.goto(URL_APP); await gestuurd(p); await wacht(500);

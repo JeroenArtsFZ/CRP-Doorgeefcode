@@ -609,10 +609,15 @@ details a{color:var(--primary-700);font-weight:600}
   function closeShareWarn(){ $("shareWarn").hidden=true; $("shareBtn").focus() }
   $("shareNo").addEventListener("click", closeShareWarn);
   // Klembord: schrijfacties in een rij, nooit twee tegelijk. Zo komt een oudere code nooit ná een nieuwere op het klembord.
+  // Vlak voor het schrijven wordt opnieuw gecontroleerd of de actie nog geldt (code niet gewist of vervangen);
+  // zo niet, dan wordt hij overgeslagen en schrijft hij niets.
   var klembordRij=Promise.resolve(), klembordBezig=0;
-  function schrijfKlembord(code){
+  function schrijfKlembord(code, geldig){
     klembordBezig++;
-    var p=klembordRij.then(function(){ return navigator.clipboard.writeText(code) });
+    var p=klembordRij.then(function(){
+      if(!geldig()) throw Object.assign(new Error("verouderd"),{verouderd:true});
+      return navigator.clipboard.writeText(code);
+    });
     klembordRij=p.catch(function(){}).then(function(){ klembordBezig-- });
     return p;
   }
@@ -627,7 +632,7 @@ details a{color:var(--primary-700);font-weight:600}
       catch(e){ if(e&&e.name==="AbortError") return }   // gebruiker sloot het deelmenu
     }
     if(!geldig()) return;
-    try{ await schrijfKlembord(code); if(geldig()) $("shareLabel").textContent=t("knopGekopieerd") }
+    try{ await schrijfKlembord(code, geldig); if(geldig()) $("shareLabel").textContent=t("knopGekopieerd") }
     catch(e){
       if(!geldig()) return;
       // Na het deelmenu staat de browser het klembord vaak niet meer toe; een nieuwe tik op Kopiëren wel.
@@ -638,11 +643,12 @@ details a{color:var(--primary-700);font-weight:600}
     var veld=$("meldingCode"), code=veld.value, nr=meldingNr;
     veld.focus(); veld.select(); try{ veld.setSelectionRange(0,code.length) }catch(e){}
     // alleen de eigen melding sluiten, en alleen als dezelfde code nog op het scherm staat
-    function gelukt(){ if(nr!==meldingNr||code!==currentCode) return; sluitMelding(); $("shareLabel").textContent=t("knopGekopieerd") }
+    function geldig(){ return nr===meldingNr&&code===currentCode }
+    function gelukt(){ if(!geldig()) return; sluitMelding(); $("shareLabel").textContent=t("knopGekopieerd") }
     // loopt er nog een schrijfactie, dan niet direct kopiëren maar achteraan in de rij
     var ok=false; if(!klembordBezig){ try{ ok=document.execCommand("copy") }catch(e){} }
     if(ok){ gelukt(); return }
-    if(navigator.clipboard&&navigator.clipboard.writeText) schrijfKlembord(code).then(gelukt,function(){});
+    if(navigator.clipboard&&navigator.clipboard.writeText) schrijfKlembord(code, geldig).then(gelukt,function(){});
   }
 
   /* ---------- decoderen ---------- */
