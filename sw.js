@@ -14,6 +14,10 @@ const FILES = [
 // Zo laadt de app niet trager voor wie alleen barcodes scant, en werkt ZD-code lezen daarna offline.
 const LAZY_DIR = "lib/tesseract/";
 const NETWORK_TIMEOUT_MS = 3000;   // bij trage of geen verbinding na 3 s de bewaarde versie tonen
+// Eigen bestanden die per versie veranderen: net als de pagina eerst online ophalen, zodat een nieuwe pagina
+// nooit met een oud script draait. Offline komen pagina en scripts samen uit dezelfde opslag.
+const APP_FILES = ["teksten.js", "vertalen.js", "iphonehulp.js", "manifest.webmanifest"];
+const SCOPE = new URL(self.registration.scope).pathname;
 
 self.addEventListener("install", e => {
   // cache: "reload" haalt de bestanden echt van de server, niet uit de browsercache,
@@ -35,18 +39,29 @@ self.addEventListener("activate", e => {
   );
 });
 
-function networkFirst(request) {
+// Opslagsleutel: het adres zonder ?zoekdeel. Elke pagina onder zijn eigen adres, zodat bijvoorbeeld
+// installeren.html nooit de opgeslagen app-pagina (index.html) vervangt.
+function sleutel(request) { const u = new URL(request.url); u.search = ""; u.hash = ""; return u.href; }
+function isAppPagina(url) { return url.pathname === SCOPE || url.pathname === SCOPE + "index.html"; }
+
+function networkFirst(request, isNavigatie) {
   return new Promise(resolve => {
     let done = false;
-    const fallback = () => caches.match(request, { ignoreSearch: true })
-      .then(hit => hit || caches.match("index.html"));
+    const url = new URL(request.url);
+    // offline: eerst dit adres; een onbekende pagina valt terug op de app, zoals voorheen
+    const fallback = () => caches.open(VERSION).then(c => c.match(sleutel(request), { ignoreSearch: true })
+      .then(hit => hit || (isNavigatie ? c.match("index.html").then(h => h || c.match("./")) : undefined)));
     const timer = setTimeout(() => { if (!done) { done = true; fallback().then(resolve); } }, NETWORK_TIMEOUT_MS);
     fetch(request, { cache: "no-cache" }).then(res => {
       if (done) return;
       done = true; clearTimeout(timer);
-      if (res && res.ok) {
+      if (res && res.ok && res.type === "basic") {
         const copy = res.clone();
-        caches.open(VERSION).then(c => c.put("index.html", copy));
+        caches.open(VERSION).then(c => {
+          c.put(sleutel(request), copy.clone());
+          // de app zelf heeft twee adressen (map en index.html): beide bijwerken
+          if (isNavigatie && isAppPagina(url)) c.put(new URL(url.pathname === SCOPE ? "index.html" : "./", self.registration.scope).href, copy);
+        });
         resolve(res);
       } else {
         fallback().then(hit => resolve(hit || res));
@@ -54,17 +69,22 @@ function networkFirst(request) {
     }).catch(() => {
       if (done) return;
       done = true; clearTimeout(timer);
-      fallback().then(resolve);
+      fallback().then(hit => resolve(hit || Response.error()));
     });
   });
 }
 
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
-  // De app-pagina zelf: eerst online proberen (altijd de nieuwste versie), offline uit de opslag.
-  if (e.request.mode === "navigate") { e.respondWith(networkFirst(e.request)); return; }
-  // Tekstherkenning: uit de opslag, anders van het netwerk halen en bewaren voor offline gebruik.
   const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+  // Scheiding app en testversie: de app bemoeit zich niet met de submap /test/ (die heeft een eigen service worker).
+  if (!IS_TEST && url.pathname.startsWith(SCOPE + "test/")) return;
+  // Pagina's: eerst online proberen (altijd de nieuwste versie), offline uit de opslag.
+  if (e.request.mode === "navigate") { e.respondWith(networkFirst(e.request, true)); return; }
+  // Scripts en manifest van de app: zelfde aanpak als de pagina, zodat ze bij elkaar passen.
+  if (APP_FILES.some(f => url.pathname === SCOPE + f)) { e.respondWith(networkFirst(e.request, false)); return; }
+  // Tekstherkenning: uit de opslag, anders van het netwerk halen en bewaren voor offline gebruik.
   if (url.origin === location.origin && url.pathname.startsWith(new URL(LAZY_DIR, self.registration.scope).pathname)) {
     e.respondWith(caches.open(VERSION).then(c => c.match(e.request, { ignoreSearch: true }).then(hit => hit ||
       fetch(e.request).then(res => { if (res && res.ok) c.put(e.request, res.clone()); return res; }))));

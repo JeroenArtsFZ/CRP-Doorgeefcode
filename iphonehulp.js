@@ -15,7 +15,12 @@
       '<rect x="0" y="0" width="320" height="'+h+'" rx="14" fill="'+GRIJS+'"/>'+inhoud+'</svg>';
   }
   function ring(x,y,w,h,r){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="none" stroke="'+RING+'" stroke-width="3"/>' }
-  function tekst(x,y,s,extra){ return '<text x="'+x+'" y="'+y+'" '+FONT+' font-size="14" fill="'+TEKST+'" '+(extra||"")+'>'+esc(s)+'</text>' }
+  // standaard 14px en donkere tekst, tenzij de aanroep een eigen grootte of kleur meegeeft (geen dubbele attributen)
+  function tekst(x,y,s,extra){
+    extra=extra||"";
+    var stand=(/font-size=/.test(extra)?"":' font-size="14"')+(/(^|\s)fill=/.test(extra)?"":' fill="'+TEKST+'"');
+    return '<text x="'+x+'" y="'+y+'" '+FONT+stand+' '+extra+'>'+esc(s)+'</text>';
+  }
   function grijzeRij(x,y,w){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="10" rx="5" fill="'+BALK+'"/>' }
   var DEEL='<path d="M0 -7v10M-4 -3l4-4 4 4M-5 0h-2v9h14v-9h-2" fill="none" stroke="'+TEKST+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
   var PLUS='<rect x="-8" y="-8" width="16" height="16" rx="4" fill="none" stroke="'+TEKST+'" stroke-width="1.6"/><path d="M0 -4v8M-4 0h8" stroke="'+TEKST+'" stroke-width="1.6" stroke-linecap="round"/>';

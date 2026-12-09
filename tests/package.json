@@ -1,0 +1,11 @@
+{
+  "name": "zd-code-scanner-tests",
+  "private": true,
+  "description": "Regressietests voor de ZD code scanner. Alleen voor ontwikkeling; wordt niet gepubliceerd.",
+  "scripts": {
+    "test": "node regressie.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

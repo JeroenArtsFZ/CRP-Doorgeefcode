@@ -1,0 +1,35 @@
+# Draait de regressietests (tests/regressie.js) bij elke pull request.
+# Alleen testen: deze workflow publiceert niets. De map tests/ gaat ook niet mee naar GitHub Pages.
+name: Regressietests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regressie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+
+      - name: Testdependencies installeren (vastgelegd in tests/package-lock.json)
+        run: npm ci --no-audit --no-fund
+
+      - name: Chromium voor Playwright installeren
+        run: npx playwright install --with-deps chromium
+
+      - name: Regressietests
+        run: npm test

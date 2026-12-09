@@ -506,7 +506,7 @@ details a{color:var(--primary-700);font-weight:600}
     var m=$("melding");
     m.className="melding "+soort; m.setAttribute("role", soort==="fout"?"alert":"status");
     $("meldingIc").innerHTML=IC[soort]; $("meldingTekst").textContent=t(sleutel);
-    $("meldingCode").hidden=!code; if(code) $("meldingCode").value=code;
+    $("meldingCode").hidden=!code; $("meldingCode").value=code||"";
     var rij=$("meldingActies"); rij.innerHTML="";
     var lijst=(acties||[]).slice(); if(soort!=="bezig") lijst.push({t:"knopSluiten", fn:sluitMelding});
     lijst.forEach(function(a){
@@ -518,6 +518,21 @@ details a{color:var(--primary-700);font-weight:600}
     else if(rij.firstChild) rij.firstChild.focus();
   }
   function sluitMelding(){ var open=!$("melding").hidden; $("melding").hidden=true; if(open) $("scanBtn").focus() }
+  // Zodra de melding verdwijnt (op welke manier ook) gaat de code eruit; zolang hij het codevak bedekt,
+  // zijn de knoppen eronder (Delen, Wissen) niet bereikbaar. Code scannen en Handmatige invoer blijven bruikbaar.
+  new MutationObserver(function(){
+    var open=!$("melding").hidden;
+    $("result").inert=open;
+    if(!open) $("meldingCode").value="";
+  }).observe($("melding"),{attributes:true, attributeFilter:["hidden"]});
+  // Geen oude codes in verborgen vensters of velden: bij Wissen, verlopen en een nieuwe code.
+  function wisTijdelijkeCodes(){
+    $("meldingCode").value="";
+    if($("warn").hidden) $("warnCode").textContent="";
+    if($("ocrCheck").hidden) $("ocrEdit").value="";
+    lastRead=null; readCount=0;
+    if(!scanning){ ignoredCode=null; ignoreUntil=0 }
+  }
   var FOTO={t:"knopFoto", fn:function(){ sluitMelding(); openPhotoPicker() }, primair:true};
   function isValid(code){ return CODE_FORMAT.test(code) }
 
@@ -545,7 +560,7 @@ details a{color:var(--primary-700);font-weight:600}
     try{
       drawBarcode(code);
     }catch(e){melding("fout","meldingNietTonen");return}
-    currentCode=code; fotoPoging++; deelPoging++;
+    currentCode=code; fotoPoging++; deelPoging++; wisTijdelijkeCodes();
     $("codeText").textContent=code;
     $("time").textContent=new Date().toLocaleTimeString(T.taal,{hour:"2-digit",minute:"2-digit"});
     $("expires").textContent=t("wordtGewist",{min:EXPIRE_MIN});
@@ -561,7 +576,7 @@ details a{color:var(--primary-700);font-weight:600}
     if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}
     // Geen zichtbare bevestiging: het lege codevak laat al zien dat de code weg is,
     // en een regel tekst zou de knoppen verschuiven. Alleen de schermlezer hoort het.
-    $("melding").hidden=true; $("srMelding").textContent=""; setTimeout(function(){ $("srMelding").textContent=t("meldingGewist") },50);
+    $("melding").hidden=true; wisTijdelijkeCodes(); $("srMelding").textContent=""; setTimeout(function(){ $("srMelding").textContent=t("meldingGewist") },50);
   }
   function requestWake(){
     try{ if(navigator.wakeLock){navigator.wakeLock.request("screen").then(function(l){wakeLock=l}).catch(function(){})} }catch(e){}
@@ -574,9 +589,10 @@ details a{color:var(--primary-700);font-weight:600}
     warnUse=onUse; warnRetry=onRetry;
     $("warn").hidden=false; $("warnRetry").focus();
   }
-  function closeWarn(){ $("warn").hidden=true }
-  $("warnUse").addEventListener("click",function(){ closeWarn(); var f=warnUse; warnUse=warnRetry=null; f&&f() });
-  $("warnRetry").addEventListener("click",function(){ closeWarn(); var f=warnRetry; warnUse=warnRetry=null; f&&f() });
+  // sluiten wist ook de getoonde code en de vastgehouden acties (die de code bevatten)
+  function closeWarn(){ $("warn").hidden=true; $("warnCode").textContent=""; warnUse=warnRetry=null }
+  $("warnUse").addEventListener("click",function(){ var f=warnUse; closeWarn(); f&&f() });
+  $("warnRetry").addEventListener("click",function(){ var f=warnRetry; closeWarn(); f&&f() });
   // geldige code direct tonen, anders eerst waarschuwen
   function accept(code, onRetry){
     code=String(code).trim();
@@ -592,6 +608,14 @@ details a{color:var(--primary-700);font-weight:600}
   });
   function closeShareWarn(){ $("shareWarn").hidden=true; $("shareBtn").focus() }
   $("shareNo").addEventListener("click", closeShareWarn);
+  // Klembord: schrijfacties in een rij, nooit twee tegelijk. Zo komt een oudere code nooit ná een nieuwere op het klembord.
+  var klembordRij=Promise.resolve(), klembordBezig=0;
+  function schrijfKlembord(code){
+    klembordBezig++;
+    var p=klembordRij.then(function(){ return navigator.clipboard.writeText(code) });
+    klembordRij=p.catch(function(){}).then(function(){ klembordBezig-- });
+    return p;
+  }
   $("shareYes").addEventListener("click", async function(){
     $("shareWarn").hidden=true;
     // code en volgnummer vastleggen: na elke wachtstap controleren of de actie nog geldt
@@ -603,7 +627,7 @@ details a{color:var(--primary-700);font-weight:600}
       catch(e){ if(e&&e.name==="AbortError") return }   // gebruiker sloot het deelmenu
     }
     if(!geldig()) return;
-    try{ await navigator.clipboard.writeText(code); if(geldig()) $("shareLabel").textContent=t("knopGekopieerd") }
+    try{ await schrijfKlembord(code); if(geldig()) $("shareLabel").textContent=t("knopGekopieerd") }
     catch(e){
       if(!geldig()) return;
       // Na het deelmenu staat de browser het klembord vaak niet meer toe; een nieuwe tik op Kopiëren wel.
@@ -615,9 +639,10 @@ details a{color:var(--primary-700);font-weight:600}
     veld.focus(); veld.select(); try{ veld.setSelectionRange(0,code.length) }catch(e){}
     // alleen de eigen melding sluiten, en alleen als dezelfde code nog op het scherm staat
     function gelukt(){ if(nr!==meldingNr||code!==currentCode) return; sluitMelding(); $("shareLabel").textContent=t("knopGekopieerd") }
-    var ok=false; try{ ok=document.execCommand("copy") }catch(e){}
+    // loopt er nog een schrijfactie, dan niet direct kopiëren maar achteraan in de rij
+    var ok=false; if(!klembordBezig){ try{ ok=document.execCommand("copy") }catch(e){} }
     if(ok){ gelukt(); return }
-    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(gelukt,function(){});
+    if(navigator.clipboard&&navigator.clipboard.writeText) schrijfKlembord(code).then(gelukt,function(){});
   }
 
   /* ---------- decoderen ---------- */
@@ -728,7 +753,10 @@ details a{color:var(--primary-700);font-weight:600}
                   :{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}};
     return navigator.mediaDevices.getUserMedia({audio:false,video:v});
   }
-  function stopTracks(s){ if(s) s.getTracks().forEach(function(t){t.stop()}) }
+  function stopTracks(s){ if(s){ s.getTracks().forEach(function(t){t.stop()}); lokaleStreams.delete(s) } }
+  // Streams van de lopende camerastart die nog niet de globale stream zijn: stopScanner (Annuleren,
+  // achtergrond) stopt ze meteen, zonder te wachten tot de start bij zijn volgende controle is.
+  var lokaleStreams=new Set();
 
   // Android: als de gekozen camera geen lamp heeft, zoek een andere camera achterop die er wel een heeft.
   // Werkt met eigen streams: geeft de stream terug die gebruikt moet worden, of null als de start
@@ -749,6 +777,7 @@ details a{color:var(--primary-700);font-weight:600}
         stopTracks(s0);   // veel telefoons openen maar één camera tegelijk
         s=await openStream(d.deviceId);
         if(poging!==camPoging){ stopTracks(s); return null }
+        lokaleStreams.add(s);
         var t=s.getVideoTracks()[0], fm=(t.getSettings&&t.getSettings().facingMode)||"";
         if(hasTorch(t)&&fm!=="user"){ store("crp.cameraId",d.deviceId); return s }
         stopTracks(s);
@@ -760,6 +789,7 @@ details a{color:var(--primary-700);font-weight:600}
     try{ s1=await openStream(currentId||null) }
     catch(e){ if(poging!==camPoging) return null; s1=await openStream(null) }
     if(poging!==camPoging){ stopTracks(s1); return null }
+    lokaleStreams.add(s1);
     return s1;
   }
 
@@ -788,6 +818,7 @@ details a{color:var(--primary-700);font-weight:600}
       return;
     }
     if(poging!==camPoging){ stopTracks(s); return }   // intussen geannuleerd
+    lokaleStreams.add(s);
     if(!hasTorch(s.getVideoTracks()[0])){
       try{ s=await findTorchCamera(s,poging) }
       catch(e){
@@ -797,7 +828,7 @@ details a{color:var(--primary-700);font-weight:600}
       if(!s) return;
     }
     if(poging!==camPoging){ stopTracks(s); return }
-    stream=s; track=s.getVideoTracks()[0];   // vanaf hier stopt stopScanner deze stream
+    lokaleStreams.delete(s); stream=s; track=s.getVideoTracks()[0];   // vanaf hier stopt stopScanner deze stream
     var v=$("video"); v.srcObject=s;
     try{ await v.play() }catch(e){}
     if(poging!==camPoging) return;
@@ -815,6 +846,8 @@ details a{color:var(--primary-700);font-weight:600}
     scanning=false; paused=false; clearTimeout(loopTimer);
     ocrBusy=false; closeCheck(); stopOcr();
     stopTracks(stream); stream=null; track=null; torchOn=false;
+    lokaleStreams.forEach(stopTracks); lokaleStreams.clear();
+    lastRead=null; readCount=0; ignoredCode=null; ignoreUntil=0;   // geen gelezen code vasthouden na de scan
     $("video").srcObject=null;
     $("scanner").hidden=true;
   }
@@ -1028,7 +1061,7 @@ details a{color:var(--primary-700);font-weight:600}
     $("ocrCheck").hidden=false; $("checkOk").focus();
   }
   function closeCheck(){
-    $("ocrCheck").hidden=true; checkAttempt=null;
+    $("ocrCheck").hidden=true; checkAttempt=null; $("ocrEdit").value="";
     var dst=$("ocrCrop"); dst.width=1; dst.height=1;       // beeld meteen weg
   }
   $("checkRetry").addEventListener("click",function(){

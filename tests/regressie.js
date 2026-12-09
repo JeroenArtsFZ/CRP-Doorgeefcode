@@ -12,7 +12,7 @@ function nabootsing(){
   if(location.protocol!=="http:") return;
   const wacht=ms=>new Promise(r=>setTimeout(r,ms||0));
   window.__streams=[];
-  window.__cfg={gum:[], enum:[], play:[], torch:[], torchFout:[], share:[], clip:[], devices:1, torchCap:false};
+  window.__cfg={gum:[], enum:[], play:[], torch:[], torchFout:[], share:[], clip:[], exec:[], devices:1, torchCap:false};
   const volgende=(lijst,stand)=>lijst.length?lijst.shift():stand;
   function maakStream(){
     const c=document.createElement("canvas"); c.width=64; c.height=64; c.getContext("2d").fillRect(0,0,8,8);
@@ -32,27 +32,42 @@ function nabootsing(){
   window.__kopie=[];
   Object.defineProperty(navigator,"share",{configurable:true,value:async()=>{ const g=volgende(__cfg.share,{ms:0,fout:"NotAllowedError"});
     await wacht(g.ms); if(g.fout) throw Object.assign(new Error("x"),{name:g.fout}) }});
+  window.__klembord={bezig:0, max:0, gestart:[]};
   Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async t=>{ const g=volgende(__cfg.clip,{ms:0});
-    await wacht(g.ms); if(g.fout) throw new Error("nee"); __kopie.push(t) }}});
-  document.execCommand=()=>false;
+    __klembord.bezig++; __klembord.max=Math.max(__klembord.max,__klembord.bezig); __klembord.gestart.push(t);
+    try{ await wacht(g.ms); if(g.fout) throw new Error("nee"); __kopie.push(t) } finally { __klembord.bezig-- } }}});
+  window.__exec=[];
+  document.execCommand=c=>{ const ok=volgende(__cfg.exec,false); __exec.push(ok); if(ok) __kopie.push(document.getElementById("meldingCode").value); return ok };
   let zicht="visible";
   Object.defineProperty(document,"visibilityState",{configurable:true,get:()=>zicht});
   window.__achtergrond=()=>{ zicht="hidden"; document.dispatchEvent(new Event("visibilitychange")) };
 }
 
 (async()=>{
+  // De server kan een "versie" in pagina's, teksten.js en sw.js zetten (voor de updatetests),
+  // en serveert dezelfde bestanden ook onder /test/ (de testversie, met eigen versie "T").
+  let versie="A";
   const server=http.createServer((req,res)=>{
-    const f=path.join(ROOT,decodeURIComponent(req.url.split("?")[0]).replace(/^\/+/,"")||"index.html");
+    let rel=decodeURIComponent(req.url.split("?")[0]).replace(/^\/+/,""), v=versie;
+    if(rel.startsWith("test/")){ rel=rel.slice(5); v="T" }
+    if(!rel||rel.endsWith("/")) rel+="index.html";
+    const f=path.join(ROOT,rel);
     if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){ res.writeHead(404); return res.end() }
-    res.writeHead(200,{"Content-Type":TYPES[path.extname(f)]||"application/octet-stream"}); fs.createReadStream(f).pipe(res);
+    const type=TYPES[path.extname(f)]||"application/octet-stream";
+    res.setHeader("Cache-Control","no-store");
+    if(/\.html$/.test(f)){ res.writeHead(200,{"Content-Type":type}); return res.end(fs.readFileSync(f,"utf8").replace("<head>",`<head><meta name="testversie" content="${v}">`)) }
+    if(rel==="teksten.js"){ res.writeHead(200,{"Content-Type":type}); return res.end(fs.readFileSync(f,"utf8")+`\n;window.__jsVersie="${v}";`) }
+    if(rel==="sw.js"){ res.writeHead(200,{"Content-Type":type}); return res.end(fs.readFileSync(f,"utf8").replace(/"v(\d+)"/,`"v$1-${v}"`)) }
+    res.writeHead(200,{"Content-Type":type}); fs.createReadStream(f).pipe(res);
   });
   await new Promise(r=>server.listen(0,"127.0.0.1",r));
-  const URL_APP=`http://127.0.0.1:${server.address().port}/index.html`;
+  const BASIS=`http://127.0.0.1:${server.address().port}/`, URL_APP=BASIS+"index.html";
   const browser=await chromium.launch();
   let fouten=0, geslaagd=0;
   const ok=(naam,voorwaarde,extra)=>{ if(voorwaarde) geslaagd++; else fouten++; console.log((voorwaarde?"OK   ":"FOUT ")+naam+(extra?"  ("+extra+")":"")) };
 
   async function pagina(cfg, opslag){
+    versie="A";
     const ctx=await browser.newContext({viewport:{width:390,height:844}, serviceWorkers:"block"});
     const p=await ctx.newPage(); p.__fouten=[]; p.on("pageerror",e=>p.__fouten.push(e.message));
     await p.addInitScript(nabootsing);
@@ -182,6 +197,139 @@ function nabootsing(){
     await p.click("#meerInfoBtn"); await p.click("#meerInfoTerug"); await wacht(200);
     ok("3b daarna werken openen en Terug nog", p.url()===URL_APP&&!(await p.evaluate(()=>!document.getElementById("meerInfo").hidden)));
     await sluit(p);
+  }
+
+
+  // ---------- 4. codes volledig wissen ----------
+  // alle ZD-codes in de pagina: tekst, attributen en waarden van invoervelden (de lege opvulling ZD000000000 telt niet)
+  const codesInPagina=p=>p.evaluate(()=>{ const t=document.documentElement.outerHTML+" "+[...document.querySelectorAll("input")].map(i=>i.value).join(" ");
+    return [...new Set((t.match(/ZD\d{9}/g)||[]).filter(c=>c!=="ZD000000000"))] });
+  const fotoVan=async(p,tekst)=>{ const b64=await p.evaluate(t=>{ const c=document.createElement("canvas");
+      JsBarcode(c,t,{format:"CODE128",displayValue:false,margin:40,width:4,height:160,background:"#fff",lineColor:"#000"}); return c.toDataURL("image/png").split(",")[1] },tekst);
+    await p.setInputFiles("#photo",{name:"foto.png",mimeType:"image/png",buffer:Buffer.from(b64,"base64")}) };
+  { const p=await pagina({clip:[{ms:0,fout:true},{ms:0,fout:true},{ms:0,fout:true}]});
+    const basis=await codesInPagina(p);   // vaste voorbeeldteksten in de pagina, als die er zijn
+    const extra=async()=>(await codesInPagina(p)).filter(c=>!basis.includes(c));
+    await toonCode(p,"198632377"); await p.click("#shareBtn"); await p.click("#shareYes"); await wacht(100);
+    ok("4a melding bij mislukt kopiëren bevat de code", (await p.inputValue("#meldingCode"))==="ZD198632377");
+    await p.click('#meldingActies button:has-text("Sluiten")');
+    ok("4b na Sluiten staat de code niet meer in het meldingveld", (await p.inputValue("#meldingCode"))==="");
+    await p.click("#shareBtn"); await p.click("#shareYes"); await wacht(100);
+    await toonCode(p,"111111118");
+    ok("4c nieuwe code: oude code nergens meer in de pagina", JSON.stringify(await extra())==='["ZD111111118"]', JSON.stringify(await extra()));
+    await p.click("#shareBtn"); await p.click("#shareYes"); await wacht(100); await p.click('#meldingActies button:has-text("Sluiten")');
+    await p.click("#clearBtn"); await wacht(100);
+    ok("4d na Wissen: geen code meer in de pagina", !(await extra()).length, JSON.stringify(await extra()));
+    await fotoVan(p,"AB1234567");
+    await p.waitForSelector("#warn:not([hidden])",{timeout:15000});
+    ok("4e waarschuwing toont de afwijkende code", (await p.textContent("#warnCode"))==="AB1234567");
+    await p.click("#warnRetry"); await wacht(100);
+    ok("4f na Opnieuw: afwijkende code weg uit het venster", (await p.textContent("#warnCode"))===""&&!(await p.evaluate(()=>document.documentElement.outerHTML.includes("AB1234567"))));
+    await fotoVan(p,"AB7654321"); await p.waitForSelector("#warn:not([hidden])",{timeout:15000});
+    await p.click("#warnUse"); await wacht(100);
+    ok("4g na Toch gebruiken: code getoond, venster leeg", (await p.textContent("#codeText"))==="AB7654321"&&(await p.textContent("#warnCode"))==="");
+    await sluit(p);
+  }
+  { // 4h verlopen na 10 minuten, met een open melding met code
+    const ctx=await browser.newContext({viewport:{width:390,height:844}, serviceWorkers:"block"}); const p=await ctx.newPage(); p.__fouten=[];
+    p.on("pageerror",e=>p.__fouten.push(e.message));
+    await p.addInitScript(nabootsing); await p.clock.install(); versie="A"; await p.goto(URL_APP); await p.click("#pilotOk");
+    await p.evaluate(()=>{ __cfg.clip=[{ms:0,fout:true}] });
+    const basis=await codesInPagina(p);
+    await toonCode(p,"198632377"); await p.click("#shareBtn"); await p.click("#shareYes"); await p.clock.runFor(200);
+    const voor=await p.inputValue("#meldingCode");
+    await p.clock.runFor(10*60000+1000);
+    const rest=(await codesInPagina(p)).filter(c=>!basis.includes(c));
+    ok("4h na 10 minuten: code, melding en meldingveld leeg", voor==="ZD198632377"&&!rest.length&&(await p.evaluate(()=>document.getElementById("melding").hidden)), JSON.stringify(rest));
+    await sluit(p);
+  }
+
+  // ---------- 5. lokale camerastreams meteen vrijgeven ----------
+  { const p=await pagina({enum:[800], devices:3});
+    await p.click("#scanBtn"); await wacht(150);
+    const voor=(await camStatus(p)).live; await p.click("#cancelScan"); await wacht(20);
+    const na=(await camStatus(p)).live;
+    ok("5a Annuleren tijdens de lampzoektocht: lokale stream meteen gestopt", voor[0]===true&&na.every(l=>!l), JSON.stringify({voor,na}));
+    await wacht(900); ok(" …en daarna niets meer aan", (await camStatus(p)).live.every(l=>!l));
+    await sluit(p);
+  }
+  { const p=await pagina({enum:[800], devices:3});
+    await p.click("#scanBtn"); await wacht(150); await p.evaluate(()=>__achtergrond()); await wacht(20);
+    const s=await camStatus(p);
+    ok("5b achtergrond tijdens de lampzoektocht: lokale stream meteen gestopt", s.live.length>0&&s.live.every(l=>!l)&&!s.scanner, JSON.stringify(s));
+    await sluit(p);
+  }
+
+  // ---------- 6. klembord: nooit twee schrijfacties tegelijk ----------
+  { const p=await pagina({share:[{ms:0,fout:"NotAllowedError"},{ms:0,fout:"NotAllowedError"}], clip:[{ms:600},{ms:0}]});
+    await toonCode(p,"198632377"); await p.click("#shareBtn"); await p.click("#shareYes"); await wacht(100);
+    await toonCode(p,"111111118"); await p.click("#shareBtn"); await p.click("#shareYes"); await wacht(900);
+    const k=await p.evaluate(()=>({kopie:__kopie, max:__klembord.max}));
+    ok("6a twee keer delen kort na elkaar: na elkaar geschreven, nieuwste code als laatste", k.max===1&&k.kopie.join()==="ZD198632377,ZD111111118"&&(await p.textContent("#shareLabel"))==="Gekopieerd", JSON.stringify(k));
+    await sluit(p);
+  }
+  { const p=await pagina({clip:[{ms:0,fout:true},{ms:600},{ms:0}], exec:[false,true]});
+    await toonCode(p,"198632377"); await p.click("#shareBtn"); await p.click("#shareYes"); await wacht(100);
+    const knop='#meldingActies button:has-text("Kopiëren")';
+    await p.click(knop); await wacht(100); await p.click(knop); await wacht(900);
+    const k=await p.evaluate(()=>({exec:__exec, max:__klembord.max, kopie:__kopie}));
+    ok("6b twee keer snel Kopiëren: tweede wacht op de eerste, geen directe kopie ertussen", k.max===1&&k.exec.length===1&&!(await melding(p)), JSON.stringify(k));
+    await sluit(p);
+  }
+
+  // ---------- 7. knoppen onder de melding ----------
+  { const p=await pagina({clip:[{ms:0,fout:true}]});
+    await toonCode(p,"198632377"); await p.click("#shareBtn"); await p.click("#shareYes"); await wacht(100);
+    const open=await p.evaluate(()=>({inert:document.getElementById("result").inert, scan:document.getElementById("scanBtn").closest("[inert]")===null,
+      invoer:document.getElementById("manualInput").closest("[inert]")===null}));
+    await p.click('#meldingActies button:has-text("Sluiten")');
+    const dicht=await p.evaluate(()=>document.getElementById("result").inert);
+    ok("7 melding over het vak: Delen/Wissen inert, Code scannen en Handmatige invoer bruikbaar; daarna weer bruikbaar", open.inert&&open.scan&&open.invoer&&!dicht, JSON.stringify({open,dicht}));
+    await sluit(p);
+  }
+
+  // ---------- 8. service worker ----------
+  async function swPagina(){
+    const ctx=await browser.newContext({viewport:{width:390,height:844}}); const p=await ctx.newPage(); p.__fouten=[];
+    p.on("pageerror",e=>p.__fouten.push(e.message));
+    return p;
+  }
+  const gestuurd=async p=>{ await p.waitForFunction(()=>navigator.serviceWorker&&navigator.serviceWorker.controller,null,{timeout:15000}) };
+  const versies=p=>p.evaluate(()=>({html:(document.querySelector('meta[name=testversie]')||{}).content, js:window.__jsVersie, app:!!document.getElementById("scanBtn")}));
+  { versie="A"; const p=await swPagina();
+    await p.goto(URL_APP); await gestuurd(p); await wacht(500);
+    await p.goto(BASIS+"installeren.html"); await wacht(300);
+    await p.context().setOffline(true);
+    await p.goto(URL_APP); const a=await versies(p);
+    await p.goto(BASIS); const b=await versies(p);
+    await p.goto(BASIS+"installeren.html"); const c=await versies(p);
+    ok("8a offline na de installatiepagina: index.html en de map openen de app", a.app&&b.app, JSON.stringify({a,b}));
+    ok("8b offline: installeren.html onder zijn eigen adres bewaard", !c.app&&c.html==="A", JSON.stringify(c));
+    await p.context().setOffline(false); await sluit(p);
+  }
+  { versie="A"; const p=await swPagina();
+    await p.goto(URL_APP); await gestuurd(p); await wacht(500);
+    versie="B";   // nieuwe versie op de server: pagina, script en service worker
+    await p.reload(); await p.waitForLoadState("load"); const a=await versies(p);
+    ok("8c update: nieuwe pagina draait meteen met het nieuwe script", a.html==="B"&&a.js==="B", JSON.stringify(a));
+    await wacht(2500);   // nieuwe service worker installeert en neemt over
+    await p.context().setOffline(true);
+    await p.reload(); const b=await versies(p);
+    ok("8d na de update offline: pagina en script van dezelfde versie", b.html==="B"&&b.js==="B"&&b.app, JSON.stringify(b));
+    const caches=await p.evaluate(()=>caches.keys());
+    ok("8e oude opslag van de app opgeruimd", caches.length===1&&/v\d+-B$/.test(caches[0]), JSON.stringify(caches));
+    await p.context().setOffline(false); await sluit(p);
+  }
+  { versie="A"; const p=await swPagina();
+    await p.goto(URL_APP); await gestuurd(p); await wacht(500);
+    await p.goto(BASIS+"test/index.html"); await wacht(1500);
+    const sleutels=await p.evaluate(async()=>{ const o={}; for(const k of await caches.keys()) o[k]=(await (await caches.open(k)).keys()).map(r=>new URL(r.url).pathname); return o });
+    const appCache=Object.keys(sleutels).find(k=>!k.includes("-test-"));
+    ok("8f app-opslag bevat niets uit /test/", appCache&&!sleutels[appCache].some(x=>x.startsWith("/test/")), JSON.stringify(sleutels));
+    await p.context().setOffline(true);
+    await p.goto(URL_APP); const a=await versies(p);
+    ok("8g offline na de testversie: de app blijft de app (niet de testversie)", a.app&&a.html==="A", JSON.stringify(a));
+    await p.context().setOffline(false); await sluit(p);
   }
 
   console.log(`\n${geslaagd} geslaagd, ${fouten} fout`);
