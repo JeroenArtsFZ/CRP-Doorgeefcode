@@ -168,7 +168,7 @@ window.TEKSTEN = {
 
     // ---------- Voorbeeldtelefoon (gebruikt ook titel, knopScannen en houdOnderScanner) ----------
     voorbeeldCode:    "ZD123456789",
-    voorbeeldKnopWissen: "Klaar, en door!",
+    voorbeeldKnopWissen: "Wissen",
     voorbeeldOnderschrift: "Voorbeeldweergave",
 
     // ---------- Zo werkt het ----------
