@@ -132,6 +132,11 @@ Gebruik Playwright met Chromium:
 - **ZD-code lezen:** testbeelden van 720x1280 met de code als tekst op ongeveer 42% van de hoogte, ruim binnen het kader (begin van de tekst niet tegen de linkerrand: een half afgesneden Z wordt gemist). Open de app via een pad met `/test/` om het testlog te controleren; `window.__ocrTekst` bevat daar de ruwe herkende tekst.
 - **Niet te testen in de testbrowser:** de echte lamp en belichting, en de installatieknop op Android. Dat test Jeroen op echte toestellen.
 
+## Technische aandachtspunten volgende versie (review PR #6, niet blokkerend)
+
+- Service worker: `skipWaiting()` en `clients.claim()` koppelen een nieuwe service worker ook aan een app die nog open is (de app herlaadt dan niet als er een code staat of de camera aan is). Overweeg de activatie uit te stellen tot de app niet bezig is, bijvoorbeeld met een bericht van de pagina aan de wachtende service worker.
+- Klembord: een wachtende kopieeractie vanuit de melding (`kopieerOpnieuw`) controleert de code en `meldingNr`, maar niet of de melding nog zichtbaar is. Overweeg die controle toe te voegen.
+
 ## Openstaand (intern bij Fonkelzorg, niet zelf oppakken zonder vraag)
 
 Broncodebeheer naar een Fonkelzorg-account met tweestapsverificatie, keuze voor de hosting (intranet of GitHub Pages), Content Security Policy, telefoonbeleid, werkinstructie en validatie (ISO 15189), en documentatie (verwerkingsregister, voortoets DPIA, NEN 7510-risicoanalyse, IVDR-kwalificatie). De FG-analyse staat als Claude Docs-document "CRP code scanner – privacy- en beveiligingsanalyse".
